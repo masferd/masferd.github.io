@@ -147,23 +147,7 @@ Tidak ada biografi panjang. Hanya jejak eksperimen yang bisa dibuka siapa pun ya
 <h2 class="section-title">Hubungi</h2>
 </div>
 <div class="contact-grid">
-<div>
-<a class="social-row" href="https://instagram.com/masferdbtc" target="_blank" rel="noopener noreferrer">
-<span>Instagram</span><span>@masferdbtc ↗</span>
-</a>
-<a class="social-row" href="https://x.com/masferdbtc" target="_blank" rel="noopener noreferrer">
-<span>X / Twitter</span><span>@masferdbtc ↗</span>
-</a>
-<a class="social-row" href="https://github.com/masferd" target="_blank" rel="noopener noreferrer">
-<span>GitHub</span><span>github.com/masferd ↗</span>
-</a>
-<a class="social-row" href="https://tiktok.com/@masferdbtc" target="_blank" rel="noopener noreferrer">
-<span>TikTok</span><span>@masferdbtc ↗</span>
-</a>
-<a class="social-row" href="https://masferdbtc.github.io/" target="_blank" rel="noopener noreferrer">
-<span>Portal Bitcoin</span><span>masferdbtc.github.io ↗</span>
-</a>
-</div>
+<div id="socialList"></div>
 <form id="contactForm" action="https://api.web3forms.com/submit" method="POST" novalidate>
 <input type="hidden" name="access_key" value="bf8d16ff-d956-443a-824b-31b8a7a810d3" />
 <input type="hidden" name="subject" value="Pesan baru — masferd.github.io" />
@@ -200,127 +184,91 @@ Tidak ada biografi panjang. Hanya jejak eksperimen yang bisa dibuka siapa pun ya
 /* =====================================================================
 DATA KONTEN — Edit teks & tautan aslimu di sini kapan saja
 ===================================================================== */
-const PROJECTS = [
-{
-idx: "01",
-name: "Portal Ekosistem Bitcoin",
-tag: "Portal · Data · Arsip",
-quote: "Portal ekosistem Bitcoin: data pasar & on-chain, block explorer mainnet, simulasi lokal, panduan dari nol, dan 47 arsip Satoshi Nakamoto.",
-detail: "Gerbang utama menuju seluruh perangkat dan arsip Bitcoin Masferd.",
-url: "https://masferdbtc.github.io/",
-status: "Buka ↗"
-},
-{
-idx: "02",
-name: "Bitcoin Market & On-Chain",
-tag: "Dashboard · Multi-Provider",
-quote: "Dashboard pasar, on-chain, dan alat portofolio khusus Bitcoin dengan data real-time multi-provider tanpa API key.",
-detail: "Tersusun dalam 3 tab utama (Pasar & Grafik, On-Chain, dan Portofolio & Alat) untuk memantau harga BTC/USD & BTC/IDR, siklus halving hingga 2140, serta pencatatan DCA lokal.",
-url: "https://masferdbtc.github.io/bitcoin/",
-status: "Buka ↗"
-},
-{
-idx: "03",
-name: "Bitcoin CLI Block Explorer",
-tag: "Mainnet · CLI · Verify",
-quote: "Block explorer jaringan utama Bitcoin bergaya CLI: Don’t Trust. Verify.",
-detail: "Memverifikasi tinggi blok, TXID, dan alamat Bitcoin langsung melalui edge cache dengan fallback otomatis ke Mempool.space dan Blockstream.info.",
-url: "https://masferdbtc.github.io/terminal/",
-status: "Buka ↗"
-},
-{
-idx: "04",
-name: "Simulasi Transaksi Bitcoin",
-tag: "Sandbox · 12 Modul Lokal",
-quote: "12 modul praktik lokal untuk memahami alur teknis Bitcoin tanpa jaringan mainnet dan tanpa BTC asli.",
-detail: "Lingkungan sandbox otomatis tersimpan di browser untuk mempraktikkan perjalanan transaksi dari Wallet hingga blok terkonfirmasi.",
-url: "https://masferdbtc.github.io/simulasi/",
-status: "Buka ↗"
-},
-{
-idx: "05",
-name: "Panduan Bitcoin dari Nol",
-tag: "Blog · Kurikulum · Arsip",
-quote: "Memahami Bitcoin, dimulai dari nol — bahasa sederhana, analogi sehari-hari, dan arsip sejarah.",
-detail: "Kurikulum bertahap berbahasa Indonesia dilengkapi FAQ, Kamus Bitcoin, pita harga TradingView, serta arsip komunikasi Satoshi Nakamoto (2008–2011).",
-url: "https://masferdbitcoin.blogspot.com/",
-status: "Buka ↗"
-}
-];
-const BLOGS = [
-{
-id: "sinyal",
-date: "01",
-title: "Sinyal di Antara Kebisingan",
-excerpt: "Hampir semua hal dibuat agar cepat dilihat lalu dilupakan. Yang bertahan biasanya justru yang tidak meminta perhatian.",
-url: "https://masferdbtc.github.io/",
-body: [
-"Terlalu banyak suara sering menutupi hal yang sebenarnya penting. Saat semua berlomba terlihat paling menonjol, yang tenang justru lebih mudah dibaca.",
-"Catatan yang tertinggal di sini tidak mengejar keramaian—cukup menunggu siapa pun yang memang sedang mencarinya."
-]
-},
-{
-id: "celah",
-date: "02",
-title: "Celah yang Jarang Dilihat",
-excerpt: "Sesuatu baru benar-benar terasa menarik ketika dipakai bukan dengan cara yang biasa diajarkan.",
-url: "https://masferdbtc.github.io/terminal/",
-body: [
-"Aturan bawaan dibuat untuk kenyamanan mayoritas. Di luar itu, selalu ada ruang eksperimen yang jarang disentuh orang.",
-"Sebagian eksperimen gagal. Sebagian kecil berubah menjadi sesuatu yang sulit ditiru."
-]
-},
-{
-id: "jejak",
-date: "03",
-title: "Jejak Tanpa Nama",
-excerpt: "Sebuah eksperimen tidak butuh siapa pembuatnya. Kalau bekerja, itu sudah cukup menjadi alasan untuk ada.",
-url: "https://github.com/masferd",
-body: [
-"Mengetahui siapa di balik layar jarang membuat sebuah alat bekerja lebih baik.",
-"Buka, periksa, gunakan, atau tinggalkan. Semuanya berhenti di situ."
-]
-}
-];
-/* =====================================================================
-RENDER PROYEK & BLOG
-===================================================================== */
+const FALLBACK_CONTENT = {"series":{"idx":"01","title":"Bitcoin Ecosystem","sub":"5 alat & arsip yang sudah selesai — portal data, dashboard pasar, block explorer CLI, simulasi lokal, dan blog panduan."},"nextSlot":{"idx":"02","title":"Berikutnya","sub":"Ruang untuk proyek baru di luar Bitcoin.","status":"Segera"},"projects":[{"idx":"01","name":"Portal Ekosistem Bitcoin","tag":"Portal · Data · Arsip","quote":"Portal ekosistem Bitcoin: data pasar & on-chain, block explorer mainnet, simulasi lokal, panduan dari nol, dan 47 arsip Satoshi Nakamoto.","detail":"Gerbang utama menuju seluruh perangkat dan arsip Bitcoin Masferd.","url":"https://masferdbtc.github.io/","status":"Buka ↗"},{"idx":"02","name":"Bitcoin Market & On-Chain","tag":"Dashboard · Multi-Provider","quote":"Dashboard pasar, on-chain, dan alat portofolio khusus Bitcoin dengan data real-time multi-provider tanpa API key.","detail":"Tersusun dalam 3 tab utama (Pasar & Grafik, On-Chain, dan Portofolio & Alat) untuk memantau harga BTC/USD & BTC/IDR, siklus halving hingga 2140, serta pencatatan DCA lokal.","url":"https://masferdbtc.github.io/bitcoin/","status":"Buka ↗"},{"idx":"03","name":"Bitcoin CLI Block Explorer","tag":"Mainnet · CLI · Verify","quote":"Block explorer jaringan utama Bitcoin bergaya CLI: Don’t Trust. Verify.","detail":"Memverifikasi tinggi blok, TXID, dan alamat Bitcoin langsung melalui edge cache dengan fallback otomatis ke Mempool.space dan Blockstream.info.","url":"https://masferdbtc.github.io/terminal/","status":"Buka ↗"},{"idx":"04","name":"Simulasi Transaksi Bitcoin","tag":"Sandbox · 12 Modul Lokal","quote":"12 modul praktik lokal untuk memahami alur teknis Bitcoin tanpa jaringan mainnet dan tanpa BTC asli.","detail":"Lingkungan sandbox otomatis tersimpan di browser untuk mempraktikkan perjalanan transaksi dari Wallet hingga blok terkonfirmasi.","url":"https://masferdbtc.github.io/simulasi/","status":"Buka ↗"},{"idx":"05","name":"Panduan Bitcoin dari Nol","tag":"Blog · Kurikulum · Arsip","quote":"Memahami Bitcoin, dimulai dari nol — bahasa sederhana, analogi sehari-hari, dan arsip sejarah.","detail":"Kurikulum bertahap berbahasa Indonesia dilengkapi FAQ, Kamus Bitcoin, pita harga TradingView, serta arsip komunikasi Satoshi Nakamoto (2008–2011).","url":"https://masferdbitcoin.blogspot.com/","status":"Buka ↗"}],"blogs":[{"id":"sinyal","date":"01","title":"Sinyal di Antara Kebisingan","excerpt":"Hampir semua hal dibuat agar cepat dilihat lalu dilupakan. Yang bertahan biasanya justru yang tidak meminta perhatian.","url":"https://masferdbtc.github.io/","body":["Terlalu banyak suara sering menutupi hal yang sebenarnya penting. Saat semua berlomba terlihat paling menonjol, yang tenang justru lebih mudah dibaca.","Catatan yang tertinggal di sini tidak mengejar keramaian—cukup menunggu siapa pun yang memang sedang mencarinya."]},{"id":"celah","date":"02","title":"Celah yang Jarang Dilihat","excerpt":"Sesuatu baru benar-benar terasa menarik ketika dipakai bukan dengan cara yang biasa diajarkan.","url":"https://masferdbtc.github.io/terminal/","body":["Aturan bawaan dibuat untuk kenyamanan mayoritas. Di luar itu, selalu ada ruang eksperimen yang jarang disentuh orang.","Sebagian eksperimen gagal. Sebagian kecil berubah menjadi sesuatu yang sulit ditiru."]},{"id":"jejak","date":"03","title":"Jejak Tanpa Nama","excerpt":"Sebuah eksperimen tidak butuh siapa pembuatnya. Kalau bekerja, itu sudah cukup menjadi alasan untuk ada.","url":"https://github.com/masferd","body":["Mengetahui siapa di balik layar jarang membuat sebuah alat bekerja lebih baik.","Buka, periksa, gunakan, atau tinggalkan. Semuanya berhenti di situ."]}],"quotes":["“Ada hal yang lebih menarik saat dibongkar sendiri.”","“Yang terlihat di permukaan jarang berupa keseluruhan.”","“Sebagian sengaja dibiarkan terbuka. Sebagian belum.”","“Tidak perlu ramai untuk benar.”","“Jika terasa asing, berarti jalurnya tepat.”"],"socials":[{"label":"Instagram","handle":"@masferdbtc","url":"https://instagram.com/masferdbtc"},{"label":"X / Twitter","handle":"@masferdbtc","url":"https://x.com/masferdbtc"},{"label":"GitHub","handle":"github.com/masferd","url":"https://github.com/masferd"},{"label":"TikTok","handle":"@masferdbtc","url":"https://tiktok.com/@masferdbtc"},{"label":"Portal Bitcoin","handle":"masferdbtc.github.io","url":"https://masferdbtc.github.io/"}]};
+let activeContent = FALLBACK_CONTENT;
+let activeQuotes = activeContent.quotes.slice();
+let activeBlogs = activeContent.blogs.slice();
 const projectListEl = document.getElementById("projectList");
+const blogGridEl = document.getElementById("blogGrid");
+const socialListEl = document.getElementById("socialList");
+const readerBox = document.getElementById("readerBox");
+const SCR_CHARS = "0123456789ABCDEF#";
+const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const revObs = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+entries.forEach((en) => {
+if (en.isIntersecting) {
+en.target.classList.add("in");
+revObs.unobserve(en.target);
+}
+});
+}, { threshold: 0.1 }) : null;
+function openBlogPost(id) {
+const post = activeBlogs.find((x) => x.id === id);
+if (!post) return;
+document.getElementById("readerMeta").textContent = post.date;
+document.getElementById("readerTitle").textContent = post.title;
+document.getElementById("readerBody").innerHTML =
+post.body.map((p) => `<p>${escHtml(p)}</p>`).join("") +
+`<a class="btn btn-solid blog-link-btn" href="${escHtml(post.url)}" target="_blank" rel="noopener noreferrer">Lihat Karya Terkait ↗</a>`;
+readerBox.classList.add("open");
+playTick(680, 0.045, 0.22);
+}
+function bindSpotlight(el) {
+el.addEventListener("pointermove", (e) => {
+const rect = el.getBoundingClientRect();
+el.style.setProperty("--sx", `${((e.clientX - rect.left) / Math.max(1, rect.width) * 100).toFixed(1)}%`);
+el.style.setProperty("--sy", `${((e.clientY - rect.top) / Math.max(1, rect.height) * 100).toFixed(1)}%`);
+}, { passive: true });
+}
+function renderDynamicContent(data) {
+const prevOpen = Boolean(document.getElementById("btcSeries")?.classList.contains("open"));
+activeContent = data;
+const series = data.series || FALLBACK_CONTENT.series;
+const nextSlot = data.nextSlot || FALLBACK_CONTENT.nextSlot;
+const projects = Array.isArray(data.projects) ? data.projects : FALLBACK_CONTENT.projects;
+activeBlogs = Array.isArray(data.blogs) ? data.blogs : FALLBACK_CONTENT.blogs;
+const socials = Array.isArray(data.socials) ? data.socials : FALLBACK_CONTENT.socials;
+if (Array.isArray(data.quotes) && data.quotes.length) {
+activeQuotes = data.quotes.slice();
+if (typeof quoteIdx !== "undefined") quoteIdx = 0;
+const qEl = document.getElementById("quoteText");
+if (qEl) qEl.textContent = activeQuotes[0];
+}
 projectListEl.innerHTML = `
-<div class="series-group reveal-item" id="btcSeries">
-<button class="series-header" id="btcSeriesToggle" type="button" aria-expanded="false" aria-controls="btcSeriesItems">
-<div class="proj-idx">01</div>
+<div class="series-group reveal-item${prevOpen ? " open" : ""}" id="btcSeries">
+<button class="series-header" id="btcSeriesToggle" type="button" aria-expanded="${prevOpen}" aria-controls="btcSeriesItems">
+<div class="proj-idx">${escHtml(series.idx)}</div>
 <div>
-<div class="series-title">Bitcoin Ecosystem</div>
-<div class="series-sub">5 alat & arsip yang sudah selesai — portal data, dashboard pasar, block explorer CLI, simulasi lokal, dan blog panduan.</div>
+<div class="series-title">${escHtml(series.title)}</div>
+<div class="series-sub">${escHtml(series.sub)}</div>
 </div>
-<span class="proj-status series-toggle-label" id="btcSeriesLabel">BUKA (5) +</span>
+<span class="proj-status series-toggle-label" id="btcSeriesLabel">${prevOpen ? "TUTUP −" : `BUKA (${projects.length}) +`}</span>
 </button>
 <div class="series-items" id="btcSeriesItems">
-${PROJECTS.map((p) => `
-<a class="project-row" href="${p.url}" target="_blank" rel="noopener noreferrer">
-<div class="proj-idx">1.${p.idx.replace(/^0/, "")}</div>
+${projects.map((p) => `
+<a class="project-row" href="${escHtml(p.url)}" target="_blank" rel="noopener noreferrer">
+<div class="proj-idx">1.${escHtml(String(p.idx).replace(/^0/, ""))}</div>
 <div>
-<div class="proj-name" data-title="${p.name}">${p.name}</div>
-<div class="proj-tag">${p.tag}</div>
-<span class="proj-host">${p.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+<div class="proj-name" data-title="${escHtml(p.name)}">${escHtml(p.name)}</div>
+<div class="proj-tag">${escHtml(p.tag)}</div>
+<span class="proj-host">${escHtml(String(p.url).replace(/^https?:\/\//, "").replace(/\/$/, ""))}</span>
 </div>
 <div class="proj-desc">
-<div>${p.quote}</div>
-<div class="proj-sub">${p.detail}</div>
+<div>${escHtml(p.quote)}</div>
+<div class="proj-sub">${escHtml(p.detail)}</div>
 </div>
-<div class="proj-status">${p.status}</div>
+<div class="proj-status">${escHtml(p.status)}</div>
 </a>
 `).join("")}
 </div>
 </div>
 <div class="series-next reveal-item">
-<div class="proj-idx">02</div>
+<div class="proj-idx">${escHtml(nextSlot.idx)}</div>
 <div>
-<div class="series-title" style="color:var(--silver); font-size:1.3rem;">Berikutnya</div>
-<div class="series-sub" style="color:var(--dim);">Ruang untuk proyek baru di luar Bitcoin.</div>
+<div class="series-title" style="color:var(--silver); font-size:1.3rem;">${escHtml(nextSlot.title)}</div>
+<div class="series-sub" style="color:var(--dim);">${escHtml(nextSlot.sub)}</div>
 </div>
-<span class="proj-status" style="color:var(--dim); border-color:var(--line);">Segera</span>
+<span class="proj-status" style="color:var(--dim); border-color:var(--line);">${escHtml(nextSlot.status)}</span>
 </div>
 `;
 const btcSeries = document.getElementById("btcSeries");
@@ -329,12 +277,11 @@ const btcSeriesLabel = document.getElementById("btcSeriesLabel");
 btcSeriesToggle.addEventListener("click", () => {
 const isOpen = btcSeries.classList.toggle("open");
 btcSeriesToggle.setAttribute("aria-expanded", String(isOpen));
-btcSeriesLabel.textContent = isOpen ? "TUTUP −" : "BUKA (5) +";
+btcSeriesLabel.textContent = isOpen ? "TUTUP −" : `BUKA (${projects.length}) +`;
 playTick(isOpen ? 760 : 520, 0.035, 0.24);
 setTimeout(updateDocMax, 40);
 });
-const SCR_CHARS = "0123456789ABCDEF#";
-document.querySelectorAll(".project-row").forEach((row) => {
+projectListEl.querySelectorAll(".project-row").forEach((row) => {
 const nameEl = row.querySelector(".proj-name");
 const orig = nameEl.dataset.title;
 row.addEventListener("pointerenter", () => {
@@ -353,48 +300,21 @@ clearInterval(nameEl._t);
 }
 }, 20);
 });
+bindSpotlight(row);
 });
-if ("IntersectionObserver" in window) {
-const revObs = new IntersectionObserver((entries) => {
-entries.forEach((en) => {
-if (en.isIntersecting) {
-en.target.classList.add("in");
-revObs.unobserve(en.target);
-}
+projectListEl.querySelectorAll(".reveal-item").forEach((el) => {
+if (revObs) revObs.observe(el);
+else el.classList.add("in");
 });
-}, { threshold: 0.1 });
-document.querySelectorAll(".reveal-item").forEach((el) => revObs.observe(el));
-} else {
-document.querySelectorAll(".reveal-item").forEach((el) => el.classList.add("in"));
-}
-document.querySelectorAll(".project-row, .blog-card").forEach((el) => {
-el.addEventListener("pointermove", (e) => {
-const rect = el.getBoundingClientRect();
-el.style.setProperty("--sx", `${((e.clientX - rect.left) / Math.max(1, rect.width) * 100).toFixed(1)}%`);
-el.style.setProperty("--sy", `${((e.clientY - rect.top) / Math.max(1, rect.height) * 100).toFixed(1)}%`);
-}, { passive: true });
-});
-document.getElementById("blogGrid").innerHTML = BLOGS.map((b) => `
-<article class="blog-card" data-blog="${b.id}" tabindex="0" role="button" aria-label="Baca artikel ${b.title}">
-<div class="blog-meta">${b.date}</div>
-<h3 class="blog-title">${b.title}</h3>
-<p class="blog-excerpt">${b.excerpt}</p>
+blogGridEl.innerHTML = activeBlogs.map((b) => `
+<article class="blog-card" data-blog="${escHtml(b.id)}" tabindex="0" role="button" aria-label="Baca artikel ${escHtml(b.title)}">
+<div class="blog-meta">${escHtml(b.date)}</div>
+<h3 class="blog-title">${escHtml(b.title)}</h3>
+<p class="blog-excerpt">${escHtml(b.excerpt)}</p>
 <span class="blog-read">Baca →</span>
 </article>
 `).join("");
-const readerBox = document.getElementById("readerBox");
-function openBlogPost(id) {
-const post = BLOGS.find((x) => x.id === id);
-if (!post) return;
-document.getElementById("readerMeta").textContent = post.date;
-document.getElementById("readerTitle").textContent = post.title;
-document.getElementById("readerBody").innerHTML =
-post.body.map((p) => `<p>${p}</p>`).join("") +
-`<a class="btn btn-solid blog-link-btn" href="${post.url}" target="_blank" rel="noopener noreferrer">Lihat Karya Terkait ↗</a>`;
-readerBox.classList.add("open");
-playTick(680, 0.045, 0.22);
-}
-document.querySelectorAll(".blog-card").forEach((card) => {
+blogGridEl.querySelectorAll(".blog-card").forEach((card) => {
 card.addEventListener("click", () => openBlogPost(card.dataset.blog));
 card.addEventListener("keydown", (e) => {
 if (e.key === "Enter" || e.key === " ") {
@@ -402,7 +322,22 @@ e.preventDefault();
 openBlogPost(card.dataset.blog);
 }
 });
+bindSpotlight(card);
 });
+socialListEl.innerHTML = socials.map((s) => `
+<a class="social-row" href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer">
+<span>${escHtml(s.label)}</span><span>${escHtml(s.handle)} ↗</span>
+</a>
+`).join("");
+if (typeof updateDocMax === "function") setTimeout(updateDocMax, 40);
+}
+renderDynamicContent(FALLBACK_CONTENT);
+if (location.protocol !== "file:") {
+fetch("./content.json", { cache: "no-store" })
+.then((r) => r.ok ? r.json() : null)
+.then((d) => { if (d && typeof d === "object") renderDynamicContent(d); })
+.catch(() => {});
+}
 window.addEventListener("keydown", (e) => {
 if (e.key === "Escape" && readerBox.classList.contains("open")) {
 readerBox.classList.remove("open");
@@ -881,18 +816,12 @@ if (Math.random() < 0.35) cells[i].scrambleUntil = nowBurst + 160 + Math.random(
 }
 });
 });
-const QUOTES = [
-"“Ada hal yang lebih menarik saat dibongkar sendiri.”",
-"“Yang terlihat di permukaan jarang berupa keseluruhan.”",
-"“Sebagian sengaja dibiarkan terbuka. Sebagian belum.”",
-"“Tidak perlu ramai untuk benar.”",
-"“Jika terasa asing, berarti jalurnya tepat.”"
-];
 let quoteIdx = 0;
 const quoteTextEl = document.getElementById("quoteText");
 document.getElementById("nextQuoteBtn").addEventListener("click", () => {
-quoteIdx = (quoteIdx + 1) % QUOTES.length;
-quoteTextEl.textContent = QUOTES[quoteIdx];
+if (!activeQuotes.length) return;
+quoteIdx = (quoteIdx + 1) % activeQuotes.length;
+quoteTextEl.textContent = activeQuotes[quoteIdx];
 playTick(720, 0.03, 0.22);
 });
 let frame = 0;
