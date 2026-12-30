@@ -174,13 +174,14 @@ Tidak ada biografi panjang. Hanya jejak eksperimen yang bisa dibuka siapa pun ya
 <input id="cName" name="name" type="text" placeholder="Nama atau alias" required />
 </div>
 <div class="form-field">
+<label for="cEmail">Email</label>
+<input id="cEmail" name="email" type="email" placeholder="email@domain.com" autocomplete="email" required />
+</div>
+<div class="form-field">
 <label for="cMsg">Pesan</label>
 <textarea id="cMsg" name="message" placeholder="Tulis pesan singkat..." required></textarea>
 </div>
 <button class="btn btn-solid" id="cSubmitBtn" type="submit">Kirim Pesan</button>
-<p style="margin-top:10px; font-family:var(--font-mono); font-size:11px; color:var(--dim);">
-Dikirim langsung lewat Web3Forms (HTTPS). Alamat email tujuan tidak ditampilkan.
-</p>
 </form>
 </div>
 </div>
@@ -446,9 +447,14 @@ document.getElementById("contactForm").addEventListener("submit", async (e) => {
 e.preventDefault();
 if (document.getElementById("cBot").checked) return;
 const name = document.getElementById("cName").value.trim();
+const email = document.getElementById("cEmail").value.trim();
 const msg = document.getElementById("cMsg").value.trim();
-if (!name || !msg) {
-showToast("Isi nama dan pesan terlebih dahulu.");
+if (!name || !email || !msg) {
+showToast("Isi nama, email, dan pesan terlebih dahulu.");
+return;
+}
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+showToast("Format email belum valid.");
 return;
 }
 const btn = document.getElementById("cSubmitBtn");
@@ -464,6 +470,8 @@ access_key: "bf8d16ff-d956-443a-824b-31b8a7a810d3",
 subject: `Pesan baru dari ${name} — masferd.github.io`,
 from_name: "Node 00",
 name,
+email,
+replyto: email,
 message: msg
 })
 });
