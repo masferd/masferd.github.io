@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>404 — Node Not Found</title>
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#000000" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23000000'/%3E%3Cpath d='M32 9L50 18v16c0 12-8 20-18 23-10-3-18-11-18-23V18L32 9z' fill='none' stroke='%23f4f4f4' stroke-width='2.6'/%3E%3Cpath d='M21 28c3-2 6-2 9 0M34 28c3-2 6-2 9 0' fill='none' stroke='%23f4f4f4' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M22 41c4 3 16 3 20 0M32 43v6' fill='none' stroke='%23f4f4f4' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+:root{--bg:#000000;--line:rgba(255,255,255,0.18);--line-strong:rgba(255,255,255,0.42);--text:#f4f4f4;--silver:#b3b3b3;--dim:#737373;--font-sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--font-mono:ui-monospace,'Cascadia Code','Fira Code','JetBrains Mono',Menlo,Consolas,monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center;padding:24px;position:relative;overflow:hidden}
+.corner{position:fixed;width:14px;height:14px;pointer-events:none;border-color:rgba(255,255,255,0.22);border-style:solid}
+.corner.tl{top:10px;left:10px;border-width:1px 0 0 1px}
+.corner.tr{top:10px;right:10px;border-width:1px 1px 0 0}
+.corner.bl{bottom:10px;left:10px;border-width:0 0 1px 1px}
+.corner.br{bottom:10px;right:10px;border-width:0 1px 1px 0}
+main{max-width:460px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:var(--dim)}
+.code{font-family:var(--font-mono);font-size:clamp(4rem,16vw,7rem);font-weight:700;letter-spacing:0.08em;line-height:0.95;color:#ffffff}
+.msg{font-size:0.98rem;line-height:1.6;color:var(--silver);max-width:340px}
+.path{font-family:var(--font-mono);font-size:11px;color:var(--dim);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 14px;word-break:break-all;max-width:100%}
+.btn{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;background:#f4f4f4;color:#000000;border:1px solid #f4f4f4;text-decoration:none;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;transition:background 0.2s ease,color 0.2s ease,border-color 0.2s ease}
+.btn:hover,.btn:focus-visible{background:transparent;color:#ffffff;border-color:var(--line-strong);outline:none}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="corner tl" aria-hidden="true"></div>
+<div class="corner tr" aria-hidden="true"></div>
+<div class="corner bl" aria-hidden="true"></div>
+<div class="corner br" aria-hidden="true"></div>
+<main>
+<span class="eyebrow">NODE 00 // UNLISTED</span>
+<h1 class="code">404</h1>
+<p class="msg">Alamat yang dicari tidak ada di indeks ini.</p>
+<div class="path" id="reqPath">/</div>
+<a class="btn" href="/">Kembali ke Node 00</a>
+</main>
+<script>
+const p = document.getElementById("reqPath");
+if (p && location.pathname) p.textContent = location.pathname;
+</script>
+</body>
+</html>
