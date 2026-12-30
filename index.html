@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masferd — Node 00</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --bg-elev: #070707;
+      --line: rgba(255, 255, 255, 0.14);
+      --line-strong: rgba(255, 255, 255, 0.36);
+      --text: #f4f4f4;
+      --silver: #b3b3b3;
+      --dim: #737373;
+      --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* During the 5.2s dramatic intro, lock scroll gently */
+    body.intro-lock {
+      overflow: hidden;
+    }
+
+    /* Primary mask + ambient node canvas */
+    #mask-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Ultra-light foreground trail canvas (visible everywhere from Hero to Footer!) */
+    #trail-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 22;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Subtle monochrome glitch slice overlay (rare, ultra-cheap) */
+    .glitch-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.72);
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(0);
+    }
+
+    .glitch-bar.fire {
+      animation: gBar 0.22s steps(2, end) forwards;
+    }
+
+    @keyframes gBar {
+      0% { opacity: 0.85; transform: translateX(-18px) scaleY(1.4); }
+      50% { opacity: 0.45; transform: translateX(14px) scaleY(0.8); }
+      100% { opacity: 0; transform: translateX(0); }
+    }
+
+    /* Intro Overlay Text (no Skip button, per user request) */
+    .intro-hud {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 28px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      transition: opacity 0.8s var(--ease);
+    }
+
+    .intro-hud.done {
+      opacity: 0;
+    }
+
+    .intro-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--silver);
+    }
+
+    .intro-bar {
+      width: min(260px, 68vw);
+      height: 1px;
+      background: rgba(255, 255, 255, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .intro-bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: #ffffff;
+    }
+
+    /* v4.0 Year-2100 precision viewport corner brackets */
+    .corner {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      z-index: 24;
+      pointer-events: none;
+      border-color: rgba(255, 255, 255, 0.22);
+      border-style: solid;
+    }
+    .corner.tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+    .corner.tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
+    .corner.bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
+    .corner.br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+
+    .az-readout {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--dim);
+      margin-right: 8px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 720px) {
+      .az-readout { display: none; }
+    }
+
+    /* v3.0 1px Scroll Progress Hairline */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: #ffffff;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    /* Top Minimal Header (opaque/solid dark — zero heavy backdrop blur!) */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px clamp(20px, 5vw, 56px);
+      background: rgba(0, 0, 0, 0.78);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+    }
+
+    body.revealed .site-header {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .brand {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #ffffff;
+      text-decoration: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2.4vw, 28px);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #ffffff;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-btn {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--silver);
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .menu-btn:hover,
+    .menu-btn[aria-expanded="true"] {
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 56px;
+      left: 0;
+      right: 0;
+      z-index: 29;
+      background: rgba(0, 0, 0, 0.96);
+      border-bottom: 1px solid var(--line-strong);
+      padding: 12px 20px 18px;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--silver);
+      text-decoration: none;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .mobile-drawer a:last-child {
+      border-bottom: none;
+    }
+
+    .mobile-drawer a:hover,
+    .mobile-drawer a.active {
+      color: #ffffff;
+    }
+
+    .sound-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--silver);
+      border: 1px solid var(--line);
+      padding: 6px 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sound-btn:hover,
+    .sound-btn.on {
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    /* Main Content Wrapper */
+    .content {
+      position: relative;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.9s var(--ease);
+    }
+
+    body.revealed .content {
+      opacity: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 5vw, 56px);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 0 80px;
+    }
+
+    .hero-copy {
+      max-width: 540px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      font-family: var(--font-sans);
+      font-size: clamp(2.8rem, 6.2vw, 5.2rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 0.98;
+      margin-bottom: 24px;
+      color: #ffffff;
+    }
+
+    .hero-title.glitch-text {
+      text-shadow: -2px 0 rgba(255, 255, 255, 0.55), 2px 0 rgba(120, 120, 120, 0.65);
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 1.4vw, 1.12rem);
+      color: var(--silver);
+      margin-bottom: 34px;
+      max-width: 46ch;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 13px 24px;
+      text-decoration: none;
+      border: 1px solid #ffffff;
+      background: transparent;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, color 0.2s ease;
+      min-height: 46px;
+    }
+
+    .btn-solid {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 700;
+    }
+
+    .btn-solid:hover {
+      background: #d4d4d4;
+      border-color: #d4d4d4;
+    }
+
+    .btn-outline {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    /* Sections — Solid subtle dark scrim so scroll text reads crisp over black */
+    section.block {
+      position: relative;
+      padding: clamp(76px, 10vw, 124px) 0;
+      border-top: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.88) 100%);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: #ffffff;
+    }
+
+    /* Tentang */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .about-prose p {
+      font-size: 1.06rem;
+      color: var(--silver);
+      margin-bottom: 20px;
+      max-width: 60ch;
+    }
+
+    .about-prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    .focus-list {
+      border-top: 1px solid var(--line);
+    }
+
+    .focus-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .focus-item span:first-child {
+      color: var(--dim);
+    }
+
+    .focus-item span:last-child {
+      color: #ffffff;
+      text-align: right;
+    }
+
+    /* Proyek / Karya */
+    .project-list {
+      border-top: 1px solid var(--line);
+    }
+
+    .project-row {
+      display: grid;
+      grid-template-columns: 70px 1.2fr 1.5fr auto;
+      gap: 24px;
+      align-items: start;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.2s ease, padding-left 0.2s var(--ease);
+    }
+
+    .project-row {
+      position: relative;
+      background: transparent;
+      border-left: 2px solid transparent;
+    }
+
+    .project-row:hover {
+      padding-left: 14px;
+      border-left-color: #ffffff;
+      background: radial-gradient(360px circle at var(--sx, 30%) var(--sy, 50%), rgba(255, 255, 255, 0.06), transparent 72%);
+    }
+
+    .proj-host {
+      display: inline-block;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--silver);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 2px 7px;
+    }
+
+    .proj-idx {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    .proj-name {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .proj-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .proj-desc {
+      color: var(--silver);
+      font-size: 0.96rem;
+    }
+
+    .project-row {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .proj-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      border: 1px solid var(--line-strong);
+      padding: 6px 12px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .project-row:hover .proj-status {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .social-row {
+      text-decoration: none;
+      color: inherit;
+      transition: padding-left 0.2s var(--ease), background 0.2s ease;
+    }
+
+    .social-row:hover {
+      padding-left: 8px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .social-row:hover span:last-child {
+      color: #ffffff;
+    }
+
+    .proj-sub {
+      color: var(--dim);
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
+
+    .blog-link-btn {
+      display: inline-flex;
+      margin-top: 14px;
+    }
+
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+    }
+
+    .reveal-item.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .series-group {
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .series-header {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      gap: 24px;
+      align-items: center;
+      padding: 26px 0;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .series-header:hover .series-title {
+      opacity: 0.78;
+    }
+
+    .series-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      transition: opacity 0.2s ease;
+    }
+
+    .series-sub {
+      color: var(--silver);
+      font-size: 0.94rem;
+      margin-top: 4px;
+    }
+
+    .series-items {
+      display: none;
+      padding: 0 0 12px 0;
+      border-top: 1px dashed var(--line);
+    }
+
+    .series-group.open .series-items {
+      display: block;
+    }
+
+    .series-group.open .series-toggle-label {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .series-next {
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      gap: 24px;
+      align-items: center;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--dim);
+    }
+
+    @media (max-width: 960px) {
+      .series-header,
+      .series-next {
+        grid-template-columns: 44px 1fr;
+        gap: 12px 16px;
+      }
+      .series-header .proj-status,
+      .series-next .proj-status {
+        grid-column: 2;
+        justify-self: start;
+      }
+    }
+
+    /* Blog */
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .blog-card {
+      border-top: 1px solid var(--line-strong);
+      padding: 20px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .blog-card:hover {
+      border-top-color: #ffffff;
+      background: radial-gradient(280px circle at var(--sx, 50%) var(--sy, 40%), rgba(255, 255, 255, 0.055), transparent 72%);
+    }
+
+    .blog-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    .blog-title {
+      font-size: 1.24rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #ffffff;
+      transition: opacity 0.2s ease;
+    }
+
+    .blog-card:hover .blog-title {
+      opacity: 0.72;
+    }
+
+    .blog-excerpt {
+      color: var(--silver);
+      font-size: 0.94rem;
+      flex: 1;
+    }
+
+    .blog-read {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    /* Inline Blog Reader Drawer */
+    .reader-box {
+      display: none;
+      margin-top: 36px;
+      padding: 32px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elev);
+    }
+
+    .reader-box.open {
+      display: block;
+    }
+
+    .reader-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .reader-body p {
+      color: var(--silver);
+      margin-bottom: 14px;
+      max-width: 70ch;
+    }
+
+    /* Kontak / Sosmed */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+    }
+
+    .social-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .social-row:first-child {
+      border-top: 1px solid var(--line);
+    }
+
+    .social-row span:first-child {
+      color: #ffffff;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .social-row span:last-child {
+      color: var(--dim);
+    }
+
+    .form-field {
+      margin-bottom: 18px;
+    }
+
+    .form-field label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--dim);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--line-strong);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      padding: 10px 0;
+      outline: none;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus {
+      border-bottom-color: #ffffff;
+    }
+
+    .form-field textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    footer {
+      position: relative;
+      z-index: 10;
+      background: #000000;
+      border-top: 1px solid var(--line);
+      padding: 28px 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Discrete audio prompt pill (not a skip button) */
+    .audio-hint {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 40;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--silver);
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.85);
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: opacity 0.4s ease;
+    }
+
+    .audio-hint.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #111111;
+      border: 1px solid #ffffff;
+      color: #ffffff;
+      padding: 10px 16px;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero {
+        align-items: flex-end;
+        padding: 46vh 0 64px;
+      }
+      .hero-copy {
+        max-width: 100%;
+      }
+      .about-grid,
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .project-row {
+        grid-template-columns: 44px 1fr;
+        gap: 12px 16px;
+      }
+      .proj-desc,
+      .proj-status {
+        grid-column: 2;
+        justify-self: start;
+      }
+      .blog-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links {
+        display: none;
+      }
+      .menu-btn {
+        display: inline-flex;
+      }
+      .site-header {
+        padding: 14px 20px;
+      }
+    }
+
+    .replay-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--silver);
+      border: 1px solid var(--line);
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .replay-btn:hover {
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    /* v2.0 Subtle Mask Mode Switcher (floats cleanly near bottom-right of Hero) */
+    .mask-modes {
+      position: fixed;
+      right: clamp(20px, 5vw, 56px);
+      bottom: 20px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s var(--ease);
+    }
+
+    body.revealed .mask-modes.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mode-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.86);
+      color: var(--dim);
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .mode-btn:hover {
+      color: #ffffff;
+      border-color: var(--line-strong);
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* v2.0 Live Blockchain Proof-of-Work Telemetry Strip */
+    .chain-strip {
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid var(--line);
+      background: #030303;
+      padding: 14px 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .chain-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chain-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      color: var(--dim);
+    }
+
+    .chain-meta strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .chain-hash {
+      color: var(--silver);
+      letter-spacing: 0.04em;
+      word-break: break-all;
+    }
+
+    .mine-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: transparent;
+      color: #ffffff;
+      border: 1px solid var(--line-strong);
+      padding: 6px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mine-btn:hover {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .mode-btn:focus-visible,
+    .mine-btn:focus-visible {
+      outline: 1px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 600px) {
+      .mask-modes {
+        right: 50%;
+        transform: translateX(50%);
+        bottom: 14px;
+        background: rgba(0, 0, 0, 0.92);
+      }
+      .audio-hint {
+        bottom: 52px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-size: 9px;
+        padding: 5px 10px;
+      }
+    }
+
+    .blog-card:focus-visible,
+    .btn:focus-visible,
+    .sound-btn:focus-visible,
+    .menu-btn:focus-visible,
+    .replay-btn:focus-visible {
+      outline: 1px solid #ffffff;
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+<body class="intro-lock">
+  <!-- Single high-performance canvas: Anonymous Mask Intro + Living Hero Mask + Micro Cursor Trail -->
+  <canvas id="mask-canvas" aria-hidden="true"></canvas>
+  <canvas id="trail-canvas" aria-hidden="true"></canvas>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="corner tl" aria-hidden="true"></div>
+  <div class="corner tr" aria-hidden="true"></div>
+  <div class="corner bl" aria-hidden="true"></div>
+  <div class="corner br" aria-hidden="true"></div>
+  <div class="glitch-bar" id="glitchBar" aria-hidden="true"></div>
+
+  <!-- Minimal Intro Progress (no Skip button) -->
+  <div class="intro-hud" id="introHud">
+    <div class="intro-status" id="introStatus">COMPILING IDENTITY // 00%</div>
+    <div class="intro-bar"><div class="intro-bar-fill" id="introBarFill"></div></div>
+  </div>
+
+  <!-- Subtle audio arming badge (browser autoplay requires 1 gesture) -->
+  <button class="audio-hint" id="audioHint" type="button">KETUK LAYAR UNTUK AUDIO</button>
+
+  <!-- v2.0 Real-time 3D Mask Render Mode Switcher -->
+  <div class="mask-modes visible" id="maskModes" role="group" aria-label="Mode render topeng 3D">
+    <span class="az-readout" id="azReadout">Y:+0.00 X:+0.00</span>
+    <button class="mode-btn active" data-mode="studio" type="button">Studio</button>
+    <button class="mode-btn" data-mode="contour" type="button">Contour</button>
+    <button class="mode-btn" data-mode="binary" type="button">Binary</button>
+    <button class="mode-btn" data-mode="hex" type="button">Hex</button>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Minimal Sticky Header -->
+  <header class="site-header">
+    <a href="#top" class="brand">MASFERD</a>
+    <nav aria-label="Navigasi utama">
+      <ul class="nav-links">
+        <li><a href="#tentang">Tentang</a></li>
+        <li><a href="#proyek">Proyek</a></li>
+        <li><a href="#blog">Blog</a></li>
+        <li><a href="#kontak">Kontak</a></li>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <button class="sound-btn" id="soundBtn" type="button">SOUND: OFF</button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileDrawer">MENU</button>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Navigasi seluler">
+    <a href="#tentang">Tentang</a>
+    <a href="#proyek">Proyek</a>
+    <a href="#blog">Blog</a>
+    <a href="#kontak">Kontak</a>
+  </nav>
+
+  <main class="content" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-copy">
+          <p class="eyebrow">NODE 00 // UNLISTED</p>
+          <h1 class="hero-title" id="heroTitle">Masferd</h1>
+          <p class="hero-sub">
+            Bukan untuk semua orang. Cukup untuk yang mau memeriksa.
+          </p>
+          <div class="cta-group">
+            <a href="#proyek" class="btn btn-solid">Proyek</a>
+            <a href="#blog" class="btn btn-outline">Catatan</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subtle rotating philosophical signal strip -->
+    <div class="chain-strip" aria-label="Catatan singkat">
+      <div class="container chain-inner">
+        <div class="chain-meta">
+          <span>SIGNAL</span>
+          <span class="chain-hash" id="quoteText" style="color:var(--text);">“Ada hal yang lebih menarik saat dibongkar sendiri.”</span>
+        </div>
+        <button class="mine-btn" id="nextQuoteBtn" type="button">GANTI</button>
+      </div>
+    </div>
+
+    <!-- 01 Tentang -->
+    <section class="block" id="tentang">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-num">01 / Tentang</span>
+          <h2 class="section-title">Catatan Terbuka</h2>
+        </div>
+        <div class="about-grid">
+          <div class="about-prose">
+            <p>
+              Ruang ini tidak dirancang untuk menjelaskan semuanya. Beberapa hal dikumpulkan, diuji, dan ditinggalkan di sini begitu saja.
+            </p>
+            <p>
+              Tidak ada biografi panjang. Hanya jejak eksperimen yang bisa dibuka siapa pun yang kebetulan mampir.
+            </p>
+          </div>
+          <div class="focus-list">
+            <div class="focus-item"><span>Sumber</span><span>Tidak Dicantumkan</span></div>
+            <div class="focus-item"><span>Aktivitas</span><span>Riset &amp; Anomali</span></div>
+            <div class="focus-item"><span>Arsip Aktif</span><span>Bitcoin Ecosystem</span></div>
+            <div class="focus-item"><span>Status</span><span>Berjalan</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Proyek / Karya -->
+    <section class="block" id="proyek">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-num">02 / Proyek &amp; Karya</span>
+          <h2 class="section-title">Proyek &amp; Arsip</h2>
+        </div>
+        <div class="project-list" id="projectList"></div>
+      </div>
+    </section>
+
+    <!-- 03 Blog -->
+    <section class="block" id="blog">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-num">03 / Blog</span>
+          <h2 class="section-title">Catatan</h2>
+        </div>
+        <div class="blog-grid" id="blogGrid"></div>
+        <article class="reader-box" id="readerBox">
+          <div class="reader-top">
+            <div>
+              <div class="blog-meta" id="readerMeta"></div>
+              <h3 style="font-size:1.45rem; color:#fff; margin-top:4px;" id="readerTitle"></h3>
+            </div>
+            <button class="sound-btn" id="readerClose" type="button">TUTUP ×</button>
+          </div>
+          <div class="reader-body" id="readerBody"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04 Kontak / Sosmed -->
+    <section class="block" id="kontak">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-num">04 / Kontak &amp; Sosmed</span>
+          <h2 class="section-title">Hubungi</h2>
+        </div>
+        <div class="contact-grid">
+          <div>
+            <a class="social-row" href="https://instagram.com/masferdbtc" target="_blank" rel="noopener noreferrer">
+              <span>Instagram</span><span>@masferdbtc ↗</span>
+            </a>
+            <a class="social-row" href="https://x.com/masferdbtc" target="_blank" rel="noopener noreferrer">
+              <span>X / Twitter</span><span>@masferdbtc ↗</span>
+            </a>
+            <a class="social-row" href="https://github.com/masferd" target="_blank" rel="noopener noreferrer">
+              <span>GitHub</span><span>github.com/masferd ↗</span>
+            </a>
+            <a class="social-row" href="https://tiktok.com/@masferdbtc" target="_blank" rel="noopener noreferrer">
+              <span>TikTok</span><span>@masferdbtc ↗</span>
+            </a>
+            <a class="social-row" href="https://masferdbtc.github.io/" target="_blank" rel="noopener noreferrer">
+              <span>Portal Bitcoin</span><span>masferdbtc.github.io ↗</span>
+            </a>
+          </div>
+          <form id="contactForm" novalidate>
+            <div class="form-field">
+              <label for="cName">Nama</label>
+              <input id="cName" type="text" placeholder="Nama kamu" required />
+            </div>
+            <div class="form-field">
+              <label for="cMsg">Pesan</label>
+              <textarea id="cMsg" placeholder="Tulis pesan singkat..." required></textarea>
+            </div>
+            <button class="btn btn-solid" type="submit">Kirim (Demo)</button>
+            <p style="margin-top:10px; font-family:var(--font-mono); font-size:11px; color:var(--dim);">
+              Formulir ini masih simulasi lokal di browser—belum terhubung ke server atau email. Untuk kontak langsung, gunakan media sosial di samping.
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 MASFERD — masferd.github.io</span>
+      <span style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span>v4.1 · YEAR 2100 ENGINE</span>
+        <button class="replay-btn" id="replayIntroBtn" type="button">PUTAR ULANG INTRO</button>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    /* =====================================================================
+       DATA KONTEN — Edit teks & tautan aslimu di sini kapan saja
+    ===================================================================== */
+    const PROJECTS = [
+      {
+        idx: "01",
+        name: "Portal Ekosistem Bitcoin",
+        tag: "Portal · Data · Arsip",
+        quote: "Portal ekosistem Bitcoin: data pasar & on-chain, block explorer mainnet, simulasi lokal, panduan dari nol, dan 47 arsip Satoshi Nakamoto.",
+        detail: "Gerbang utama menuju seluruh perangkat dan arsip Bitcoin Masferd.",
+        url: "https://masferdbtc.github.io/",
+        status: "Buka ↗"
+      },
+      {
+        idx: "02",
+        name: "Bitcoin Market & On-Chain",
+        tag: "Dashboard · Multi-Provider",
+        quote: "Dashboard pasar, on-chain, dan alat portofolio khusus Bitcoin dengan data real-time multi-provider tanpa API key.",
+        detail: "Tersusun dalam 3 tab utama (Pasar & Grafik, On-Chain, dan Portofolio & Alat) untuk memantau harga BTC/USD & BTC/IDR, siklus halving hingga 2140, serta pencatatan DCA lokal.",
+        url: "https://masferdbtc.github.io/bitcoin/",
+        status: "Buka ↗"
+      },
+      {
+        idx: "03",
+        name: "Bitcoin CLI Block Explorer",
+        tag: "Mainnet · CLI · Verify",
+        quote: "Block explorer jaringan utama Bitcoin bergaya CLI: Don’t Trust. Verify.",
+        detail: "Memverifikasi tinggi blok, TXID, dan alamat Bitcoin langsung melalui edge cache dengan fallback otomatis ke Mempool.space dan Blockstream.info.",
+        url: "https://masferdbtc.github.io/terminal/",
+        status: "Buka ↗"
+      },
+      {
+        idx: "04",
+        name: "Simulasi Transaksi Bitcoin",
+        tag: "Sandbox · 12 Modul Lokal",
+        quote: "12 modul praktik lokal untuk memahami alur teknis Bitcoin tanpa jaringan mainnet dan tanpa BTC asli.",
+        detail: "Lingkungan sandbox otomatis tersimpan di browser untuk mempraktikkan perjalanan transaksi dari Wallet hingga blok terkonfirmasi.",
+        url: "https://masferdbtc.github.io/simulasi/",
+        status: "Buka ↗"
+      },
+      {
+        idx: "05",
+        name: "Panduan Bitcoin dari Nol",
+        tag: "Blog · Kurikulum · Arsip",
+        quote: "Memahami Bitcoin, dimulai dari nol — bahasa sederhana, analogi sehari-hari, dan arsip sejarah.",
+        detail: "Kurikulum bertahap berbahasa Indonesia dilengkapi FAQ, Kamus Bitcoin, pita harga TradingView, serta arsip komunikasi Satoshi Nakamoto (2008–2011).",
+        url: "https://masferdbitcoin.blogspot.com/",
+        status: "Buka ↗"
+      }
+    ];
+
+    const BLOGS = [
+      {
+        id: "sinyal",
+        date: "01",
+        title: "Sinyal di Antara Kebisingan",
+        excerpt: "Hampir semua hal dibuat agar cepat dilihat lalu dilupakan. Yang bertahan biasanya justru yang tidak meminta perhatian.",
+        url: "https://masferdbtc.github.io/",
+        body: [
+          "Terlalu banyak suara sering menutupi hal yang sebenarnya penting. Saat semua berlomba terlihat paling menonjol, yang tenang justru lebih mudah dibaca.",
+          "Catatan yang tertinggal di sini tidak mengejar keramaian—cukup menunggu siapa pun yang memang sedang mencarinya."
+        ]
+      },
+      {
+        id: "celah",
+        date: "02",
+        title: "Celah yang Jarang Dilihat",
+        excerpt: "Sesuatu baru benar-benar terasa menarik ketika dipakai bukan dengan cara yang biasa diajarkan.",
+        url: "https://masferdbtc.github.io/terminal/",
+        body: [
+          "Aturan bawaan dibuat untuk kenyamanan mayoritas. Di luar itu, selalu ada ruang eksperimen yang jarang disentuh orang.",
+          "Sebagian eksperimen gagal. Sebagian kecil berubah menjadi sesuatu yang sulit ditiru."
+        ]
+      },
+      {
+        id: "jejak",
+        date: "03",
+        title: "Jejak Tanpa Nama",
+        excerpt: "Sebuah eksperimen tidak butuh siapa pembuatnya. Kalau bekerja, itu sudah cukup menjadi alasan untuk ada.",
+        url: "https://github.com/masferd",
+        body: [
+          "Mengetahui siapa di balik layar jarang membuat sebuah alat bekerja lebih baik.",
+          "Buka, periksa, gunakan, atau tinggalkan. Semuanya berhenti di situ."
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       RENDER PROYEK & BLOG
+    ===================================================================== */
+    const projectListEl = document.getElementById("projectList");
+    projectListEl.innerHTML = `
+      <div class="series-group reveal-item" id="btcSeries">
+        <button class="series-header" id="btcSeriesToggle" type="button" aria-expanded="false" aria-controls="btcSeriesItems">
+          <div class="proj-idx">01</div>
+          <div>
+            <div class="series-title">Bitcoin Ecosystem</div>
+            <div class="series-sub">5 alat & arsip yang sudah selesai — portal data, dashboard pasar, block explorer CLI, simulasi lokal, dan blog panduan.</div>
+          </div>
+          <span class="proj-status series-toggle-label" id="btcSeriesLabel">BUKA (5) +</span>
+        </button>
+        <div class="series-items" id="btcSeriesItems">
+          ${PROJECTS.map((p) => `
+            <a class="project-row" href="${p.url}" target="_blank" rel="noopener noreferrer">
+              <div class="proj-idx">1.${p.idx.replace(/^0/, "")}</div>
+              <div>
+                <div class="proj-name" data-title="${p.name}">${p.name}</div>
+                <div class="proj-tag">${p.tag}</div>
+                <span class="proj-host">${p.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+              </div>
+              <div class="proj-desc">
+                <div>${p.quote}</div>
+                <div class="proj-sub">${p.detail}</div>
+              </div>
+              <div class="proj-status">${p.status}</div>
+            </a>
+          `).join("")}
+        </div>
+      </div>
+      <div class="series-next reveal-item">
+        <div class="proj-idx">02</div>
+        <div>
+          <div class="series-title" style="color:var(--silver); font-size:1.3rem;">Berikutnya</div>
+          <div class="series-sub" style="color:var(--dim);">Ruang untuk proyek baru di luar Bitcoin.</div>
+        </div>
+        <span class="proj-status" style="color:var(--dim); border-color:var(--line);">Segera</span>
+      </div>
+    `;
+
+    const btcSeries = document.getElementById("btcSeries");
+    const btcSeriesToggle = document.getElementById("btcSeriesToggle");
+    const btcSeriesLabel = document.getElementById("btcSeriesLabel");
+    btcSeriesToggle.addEventListener("click", () => {
+      const isOpen = btcSeries.classList.toggle("open");
+      btcSeriesToggle.setAttribute("aria-expanded", String(isOpen));
+      btcSeriesLabel.textContent = isOpen ? "TUTUP −" : "BUKA (5) +";
+      playTick(isOpen ? 760 : 520, 0.035, 0.24);
+      setTimeout(updateDocMax, 40);
+    });
+
+    // Crisp monochrome text-decrypt scramble on project hover
+    const SCR_CHARS = "0123456789ABCDEF#";
+    document.querySelectorAll(".project-row").forEach((row) => {
+      const nameEl = row.querySelector(".proj-name");
+      const orig = nameEl.dataset.title;
+      row.addEventListener("pointerenter", () => {
+        let iter = 0;
+        clearInterval(nameEl._t);
+        nameEl._t = setInterval(() => {
+          nameEl.textContent = orig.split("").map((ch, idx) => {
+            if (ch === " ") return " ";
+            if (idx < iter) return orig[idx];
+            return SCR_CHARS[Math.floor(Math.random() * SCR_CHARS.length)];
+          }).join("");
+          iter += 0.9;
+          if (iter >= orig.length) {
+            nameEl.textContent = orig;
+            clearInterval(nameEl._t);
+          }
+        }, 20);
+      });
+    });
+
+    // Scroll reveal for project rows & blog cards
+    if ("IntersectionObserver" in window) {
+      const revObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add("in");
+            revObs.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      document.querySelectorAll(".reveal-item").forEach((el) => revObs.observe(el));
+    } else {
+      document.querySelectorAll(".reveal-item").forEach((el) => el.classList.add("in"));
+    }
+
+    // v4.1 Lightweight CSS spotlight tracking on lower-section cards
+    document.querySelectorAll(".project-row, .blog-card").forEach((el) => {
+      el.addEventListener("pointermove", (e) => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--sx", `${((e.clientX - rect.left) / Math.max(1, rect.width) * 100).toFixed(1)}%`);
+        el.style.setProperty("--sy", `${((e.clientY - rect.top) / Math.max(1, rect.height) * 100).toFixed(1)}%`);
+      }, { passive: true });
+    });
+
+    document.getElementById("blogGrid").innerHTML = BLOGS.map((b) => `
+      <article class="blog-card" data-blog="${b.id}" tabindex="0" role="button" aria-label="Baca artikel ${b.title}">
+        <div class="blog-meta">${b.date}</div>
+        <h3 class="blog-title">${b.title}</h3>
+        <p class="blog-excerpt">${b.excerpt}</p>
+        <span class="blog-read">Baca →</span>
+      </article>
+    `).join("");
+
+    const readerBox = document.getElementById("readerBox");
+    function openBlogPost(id) {
+      const post = BLOGS.find((x) => x.id === id);
+      if (!post) return;
+      document.getElementById("readerMeta").textContent = post.date;
+      document.getElementById("readerTitle").textContent = post.title;
+      document.getElementById("readerBody").innerHTML =
+        post.body.map((p) => `<p>${p}</p>`).join("") +
+        `<a class="btn btn-solid blog-link-btn" href="${post.url}" target="_blank" rel="noopener noreferrer">Lihat Karya Terkait ↗</a>`;
+      readerBox.classList.add("open");
+      playTick(680, 0.045, 0.22);
+    }
+    document.querySelectorAll(".blog-card").forEach((card) => {
+      card.addEventListener("click", () => openBlogPost(card.dataset.blog));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openBlogPost(card.dataset.blog);
+        }
+      });
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && readerBox.classList.contains("open")) {
+        readerBox.classList.remove("open");
+      }
+    });
+
+    // Mobile drawer toggle
+    const menuBtn = document.getElementById("menuBtn");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    menuBtn.addEventListener("click", () => {
+      const open = mobileDrawer.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.textContent = open ? "TUTUP" : "MENU";
+    });
+    mobileDrawer.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => {
+        mobileDrawer.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.textContent = "MENU";
+      });
+    });
+
+    // Scroll-spy active nav indicator
+    const spySections = ["tentang", "proyek", "blog", "kontak"].map((id) => document.getElementById(id)).filter(Boolean);
+    const spyLinks = document.querySelectorAll(".nav-links a, .mobile-drawer a");
+    if ("IntersectionObserver" in window) {
+      const spy = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const targetHref = `#${entry.target.id}`;
+            spyLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === targetHref));
+          }
+        });
+      }, { rootMargin: "-35% 0px -55% 0px" });
+      spySections.forEach((sec) => spy.observe(sec));
+    }
+    document.getElementById("readerClose").addEventListener("click", () => readerBox.classList.remove("open"));
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    document.getElementById("contactForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("cName").value.trim();
+      const msg = document.getElementById("cMsg").value.trim();
+      if (!name || !msg) {
+        showToast("Isi nama dan pesan terlebih dahulu.");
+        return;
+      }
+      e.target.reset();
+      playLockBoom();
+      showToast(`Pesan lokal dari ${name} tersimpan sementara.`);
+    });
+
+    /* =====================================================================
+       HIGH-OUTPUT WEB AUDIO SYNTHESIZER (Loud even at 30% system volume!)
+    ===================================================================== */
+    let audioCtx = null;
+    let masterGain = null;
+    let soundOn = false;
+    const soundBtn = document.getElementById("soundBtn");
+    const audioHint = document.getElementById("audioHint");
+
+    function initAudio() {
+      if (audioCtx) {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        soundOn = true;
+        soundBtn.textContent = "SOUND: ON";
+        soundBtn.classList.add("on");
+        audioHint.classList.add("hidden");
+        return;
+      }
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        // Compressor + high makeup gain so sound punches clearly at 30% device volume
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -20;
+        comp.knee.value = 6;
+        comp.ratio.value = 10;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.08;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 1.45;
+
+        masterGain.connect(comp);
+        comp.connect(audioCtx.destination);
+        soundOn = true;
+        soundBtn.textContent = "SOUND: ON";
+        soundBtn.classList.add("on");
+        audioHint.classList.add("hidden");
+      } catch (e) {
+        audioCtx = null;
+      }
+    }
+
+    function playTick(freq = 1200, dur = 0.022, vol = 0.32) {
+      if (!soundOn || !audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(120, freq * 0.45), now + dur);
+
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + dur + 0.005);
+    }
+
+    function playKeyNoise(vol = 0.38) {
+      if (!soundOn || !audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const len = Math.floor(audioCtx.sampleRate * 0.028);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 1800 + Math.random() * 1400;
+      bp.Q.value = 1.6;
+
+      const g = audioCtx.createGain();
+      g.gain.value = vol;
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(masterGain);
+      src.start(now);
+    }
+
+    function playLockBoom() {
+      if (!soundOn || !audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.45);
+
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(900, now);
+      lp.frequency.exponentialRampToValueAtTime(120, now + 0.45);
+
+      g.gain.setValueAtTime(0.65, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.52);
+
+      playTick(880, 0.14, 0.36);
+    }
+
+    soundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!audioCtx) {
+        initAudio();
+        playTick(920, 0.06, 0.35);
+      } else {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? "SOUND: ON" : "SOUND: OFF";
+        soundBtn.classList.toggle("on", soundOn);
+        audioHint.classList.add("hidden");
+        if (soundOn) playTick(920, 0.06, 0.35);
+      }
+    });
+
+    function requestGyroPermission() {
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        DeviceOrientationEvent.requestPermission().catch(() => {});
+      }
+    }
+
+    function autoArmAudio() {
+      if (!audioCtx) initAudio();
+      requestGyroPermission();
+      window.removeEventListener("pointerdown", autoArmAudio);
+      window.removeEventListener("keydown", autoArmAudio);
+    }
+    window.addEventListener("pointerdown", autoArmAudio);
+    window.addEventListener("keydown", autoArmAudio);
+    audioHint.addEventListener("click", () => {
+      initAudio();
+      playTick(1050, 0.05, 0.35);
+    });
+
+    /* =====================================================================
+       MASK DATA MATRIX (74x88 Studio-lit Guy Fawkes luminance + contour map)
+    ===================================================================== */
+    const MASK = {"w":74,"h":88,"lum":["00000000000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000011000000000000000000000000000000000000","000000000000000000000269CFHKMOQRTTUUVUUUUTSQOMLIGDA74100000000000000000000","00000000000000038EIMQSUVWWWWWXYYZYZZZZZZZZYYXWWWWWVUTROKFA5000000000000000","0000000000007FMQTUUUUUUUUUUUVVWXXXXXXXXXXXXWVUTTTTTTTTTTTTROH9100000000000","0000000002DNRSSSRSSTTTUUUVVVWWXXXYYYYYYYXXXWVVUUUUTTTTSRRRRRSSPH5000000000","00000000CPTRQQRSSTTTUUUUUVVVWXXYYYYYYYYYYXXWWVUUUUUTTTSSSRRQQQSURG20000000","0000002JPSTSRRRSTTTUUUUUUVVVWXXXYYYYYYYYYXXXWVVVUUUUUTTTSSRRQRSSSPL5000000","000000JNOSUSRRSSTTTTUUUUUUVVWWXXXYYYYYXXXXWWVVVVUUUUUUTTTSSRRRTUTPML300000","00000CMMPTUTRRSSTTTTTUUUUUUVVWWWWXXXXXXXXWWVVVVVVUUUTTTTTTSSRRTUURMMG00000","00001ILNQVUSRRSSSTTTTUUUUUVVVVVVWWWWWWWWWWVVVVVUUUUUTTTTTTSSRRTVVQNLL40000","00007KLNSWVRQRRSSTTTTUUUUUUUVVVVVVWWWWWWVVVVUUUUUUTTTTTTSSRRRRTVVRNMLB0000","0000BKKOUWURQRSTTUUUUUUUUUUUUUUVVVVWWVVVVVUUUUUUUTTTUUUUUTSRQQSVWRNMLF0000","0000EKLOUWTRRSUVWWWWWWWVVUUUUUUUUVVVVVVVVVUUUUUTTUVWWWWWWWVUSQTVVTNNLH0000","0000GJLPVWUTTVWXXXXXXXXYYXWUUUUUUVVVVVVVVUUUUUUVXYYXXXXXWWWWVTSUWUONLJ2000","0001HKLPWWSSVUSRQQRTVWYZZZZYVUUVVVVVVVUUUUUUUVXZZZZXVTQNLLNPRUTPTVPNLK5000","0003HKLQWQRRKFCBAABCFJPUYZZZZWVVVVUUUUUUUUUUWYZZZXSLGB877789CGQSNSQNMK6000","0004IKLROPPB9BCDEEDBA89CIRXZZZWUUUUUUUUUUUUWZZZXPF868BDEEEDDBABNQMPNML8000","0006IJNOMO9CD98888ADHIFC78ITXYYVUUUUUUUUTTVYYXQE57EJIEB755569EECPNMOMLB000","0008IJOLNGGC2000001259FLNIAALTVVUTUUUUTTTUWWTI6ALOI94110000001BKLPKNMLC000","0009IKMKMID0022210010015ENPIAFPSTSTTTTTTTTUQC8KQK92000111233311DLPLMMKE000","000AIKJLNB08CEFFD941112213AKOGENQRSTTTTSSSODGPK8221012259DFFFEB2CLMLMKF000","000CIKIKC9HIKKKKKKHB632000019JIELPRSSSRRRNDJL900001446BGJKLMMKKMCDJKMJG000","000DIKIDESOMPQQQPNLKG9543000018HHMQSSSRQOFG910000454AGKMNQQQQPNSWJFKMJH000","000EIKHGUUOQRSSSTSRPMIB436300006MMQSSSRPJJ600004644CJOQRRRRRQQPRWQGKMJI100","000EIKHKUSPQRRRSSSSSROKE53662005NPQRSRRPNN50048736ELPRRRQQQPPOOQVRJKMKJ200","000FJJHKTRNOOPPQQRRRRRPMG934875ENPRSSSRQPLD698438GMPQQQPOONMMLKOSRKKMKJ400","000FJJHJSOKLLLMNOPQQQQQPMHA5479AIQSSTSSROH99745AGLOPPOONMLKJIIIMRQKKLKJ400","001FKKHKQLHIIJKJGDCCDFILNLGB6567DOSTTTSRMB7657BFJMMJGECDEFGGFGGKQOJKMLJ400","001HKNGKPKGGGFB68CDEEDCAAFHGB766AMTUUTTSJ7557BFIHDBCCCB97669DEFINLIIOLK500","002GKPHIOJGFD66CEC9778ABA78DFB77ALUVWWVTI757AFGB89CBA889BBA54BEGKLHJPMK600","0018KPPDLJGD87A60000000026979DBBCKUYZZXUI98ADB7873000000038E96CFIIFPONC200","0007LOWMCDC7493000000000000769HFHLUYZZXTKDBEB551000000000004D56BCDQUONB100","0008LQRMF844940000000000000049IKKNUYZZYUMHFG72000000000000002D649HOOPNB100","0009MNKOMEACJLD1000000000038A9LOMPVYZZYUOLKH5653000000000009KNEAGMPLMOC100","001GMNROMNPNGCGJGC97678CGIJLJHQQOPVYZZYUPNNLBCEEEEDA8779CHKJDCGJKMOQOOH400","002HKQOSWWWWUMCADHIJJJIIIIKOQSSQPQVYZZYUPONPMJHFEEFGHGHHGD88GQUVVVRNPMJ500","002GKOSVUUVVVWVSNKIJKLNPSVYXVVTQPQVYZZYVPOOQRRSTSPLIGEDDDGMSVVVVUVVQOMI500","001FJNVWTUUVVVVWWWWXXYYYZZYWVUTQPQVYZZYVPPPQSTTVXYYXWVVVVWWVVVVUUVXSNMI400","000DHOWVSSTTUUUUUUVWXXYYYYXWVUSQQQVYZZYVQPPQTUVVWXXXWWWVVVVVUUTTSUXTMJH200","000BGOWTQRRRRSSTTUVVWXXYYYXWVUSRSSVYZZYVRQPRTUVWWWXXWWVVUUUTTSRRQSYUMIG100","000AGNUROPPPPQQRSTUVVVWWXXWWVUTSTTWYZZYWSRQSTUVWWWWWVVUUTTSRQPPOOQWTMHF000","0009EKSOMNNNNOOPQSTUVVVWWWWVVUTTTUWYZZYWTTSTTUVVVVVVUUTTSRQPONNMMMSSKGE000","0007DHOMKLLLLMNOPRSTUUVVVWVVUSTUTUWYZZYWUUTTTUUVVUUUUTTSRQPNMLLKJJQPIFD000","0006CDKLHIJJJKMNPQRSTTUUUUUSNNTUTUWYZZYWUTUTNNSTUUTTSSSRQPNLKJIHHHNLGFB000","0004DBFHFGHIJKLMNPQRRSSSSSQNNRUSRVWYZZYWUSSTRKJPSSSRRRQQPNMKJHGFEHLIFF8000","0001DCCEDDFGHJKLMOOPOOPPOLIPVWVRRUVYZZYVURRUWVLGKMOPPPPONMLKIGEDCIJFDG5000","0000BDCCDCDFGIJKLLLLKKIGC8FTWWWSQUVXYYWUUQRXWWSE7BFJLMMMLKKJHFDCCFFEFF1000","00009EE9BBBCEFGHHGFECA8537GTWVVSQUTVVVUTURRWVWUH7358BEGHIHHHFECBBDDFGD0000","00007DFB89889ABBB9876438HNISVTSSRSRTTTTRRSSUTWUJLH834679ABBBBAAABCDHGA0000","00003DDG87765566555548HPSRKKKMPPMPQRQRROMMORNLLLRRNF63555566678ABBHGG70000","00000CCHD33444321249HOSTTTLC879DFGJLMMLGFFGD99DMTRRQLD63323445786EJFF30000","00000ADEG504110057FMQRSTTTL96001AB8ACD97CD4005BKTSSRQOJC530143304HIFE00000","000007ECFA358300EKKOQSTTTTPC520257767778982125BNSSSSRQOKH90578208IGGC00000","000003ECEE74BE304NMNQRSSSSQKEA762024454303859CIPRSSSRROOM257C913CJFG800000","000000CDCEA66KE206RNPRRSSSROLIF600000000007CFJNPRSSSRPPQ648EJ547FHFG400000","0000009EDDEB6DO800BTPQRRRRRPPNB200000000001CJMOPQRRRQQR717BMD68BIGGF000000","0000006EDCFFC6LK310CMNPQSSQOKB31000022000002AJPQQSSRQN8355KM7ABGHFIC000000","0000002EDDDIH98QE1200235875401100003533000001168998753475GPA8EGHFGI7000000","0000000CEDCGLH5ERB02101110101000004B97A40110022135224356CQG6DIIGGHH2000000","00000008FDDDKMD4IQ9101221000000006GHEEFF300000321362242BQJ8AILHFHIE0000000","00000002FECBGNL95IOE85433344455459EEEEEE84445544333346DOKB8FNKFGHI80000000","00000000AFCBBKOH67EOQMHC965432000000000000001333469EJNPHA8BLNGFHGG10000000","000000003EDBAENNC689HPSSQOMKGECBAA9877889989BEGJLORTSLDBA7HOIEGFHA00000000","0000000009DBBAHPK99A78EMQSSRQPPPQRQPPPPPPONNOPRRSSOICACB7ENLEFFFG100000000","0000000002CBBBALPG8BC857CHKMOOOOMMLKLLLLMMOOOONLIE98ACD8ALNFEEDG8000000000","00000000005CBC9DOND8CEB74347ADGHIIIIIIIIJJIIGD97669CED99INHDEDFC0000000000","000000000008BCC9HQLC9EGEB753335544556655456654457ADFEB8GOJCEDEE10000000000","0000000000009BDBALQKBBFHHFDB8654100000000044468ACEFEB9FOMDEEEF400000000000","0000000000001BCD9COQIADGIJJIHFDB82000000059ACEFGGGFC9ENOFDFFG6000000000000","00000000000003BCC9FPQIDGJKLMLLKIH90000005EHHHIIIIHFBENPICFFG80000000000000","000000000000004CDC9IQQIGKMNOOONLKG200100CIKKJKKKJHEFNPKDEFG900000000000000","0000000000000005CDBBKQQIIMOPQQPPOK219A12FKMNMMMLKIFNQMEDFFA000000000000000","00000000000000005CDACLQOJLOPRSSRRH059A41DOQQPPONMJLPNGDEFB0000000000000000","000000000000000005CCAEMQOLNPQRSSTD034520APSSRQPOMNPNHDEFB00000000000000000","0000000000000000005CBAFMPNMOQRSSSA0132108PSSRQPNMPOIDDFB000000000000000000","00000000000000000005BBBGMOMNPQRRSB0012107PRRQPOMNOJEDFB0000000000000000000","000000000000000000004BBCHMNNPQQQRD0001108QQPONMMMJEDFA00000000000000000000","0000000000000000000003BBCHLMOOPPQF000010BQPONMMLJFDF9000000000000000000000","00000000000000000000002ABDHKMNNOOJ000000FPONMMLKGEE70000000000000000000000","0000000000000000000000019BCFIKLMMK200000HNMLKKIFED500000000000000000000000","00000000000000000000000007BBDFIJJK500002HKJHHGEDB3000000000000000000000000","0000000000000000000000000049AACEFG601104GFDDBBB800000000000000000000000000","000000000000000000000000000057789A500104A977884000000000000000000000000000","00000000000000000000000000000145554000034554300000000000000000000000000000","00000000000000000000000000000000134000153210000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000000000"],"edge":["00000000000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000000000","00000000000001000000000000111111111111111111111100000000000000000000000000","00000000000000000011111111111111111111111111111111111111000000000000000000","00000000000001111111110000000000000000000000000000000111111110000000000000","00000000000111110000000000000000000000000000000000000000000111110000000000","00000000011100000000000000000000000000000000000000000000000000111100000000","00000001111000000000000000000000000000000000000000000000000000001110000000","00000011011000000000000000000000000000000000000000000000000000111011000000","00000110011000000000000000000000000000000000000000000000000000111101100000","00000110011000000000000000000000000000000000000000000000000000111000100000","00000100111000000000000000000000000000000000000000000000000000011000110000","00001100111000000000000000000000000000000000000000000000000000001000110000","00001100110000000000100000000000000000000000000000001111111000011100110000","00001100111001111111110110000000000000000000000001101111111110011100110000","00001100110111111111111111110000000000000000001111111111111111101100010000","00001001101100000000001111111000000000000000011111100000000000110110010000","00001001011000111110000001111100000000000000111110000011111100011010010000","00001011010011110111111000011110000000000001111000111110000011101001010000","00001010101100000000001111000111100000000011100011100000000000110101011000","00001010111000000000000011110011100000000111001110000000000000001100111000","00011101100011111000000000011001100000001110011000000000011111000110111000","00011101001110001110000000000110010000001101100000000001111111110010101000","00011100011011111001100110000001000000011010000001100111011111011000101000","00011100110111111111110001100000100100000100000110001111111111001100101000","00011100110111101111111000110000110000000100001100111111001111001100101000","00011100110100000000111110001101111000011110110001111100000000001100101000","00011000100000011111111111000010011000011001000011111111110000001100101000","00011100100001110000000111100000011000011000000111100000011100001100101000","00011100100011000011110001111000011000010000001110000000000011001000101000","00010100100100011110011110011100001000010000011001111111111000001100101000","00001110111100100000000001100100001111110000110110000000001110111101010000","00001011001001000000000000010010001111110001101000000000000010010011010000","00001110000000000000000000000010001111110001000000000000000001000010110000","00001001100011100000000000000011001111110011000000000000000011100110010000","00011010001100111100000111111011001111110011001111110000111100000001011000","00010101111110000011111000001110001111110001100000011111100001111100101000","00010011000011110000000011111110001111110001111111000000001111100010011000","00010011000000111111111111100100001100110000110111111111111100000010011000","00010011000000000000000000000000000100110000010000000000000001010011001000","00010111000000000000000010000000000100010000000000000000000000000011001000","00010010000000000000000000000000100100010000000000000000000000000011001000","00010010000000000000000000000000000100010000000000000000000000000011001000","00010010010000000000000000011001000101000000111000000000000000000011001000","00001011000000000000000001110011000011000011001110000000000000000010011000","00001001000000000000011111100010010011001001000111100000000000000010010000","00001001000000000111011111001110010111101001110011111000000000000110010000","00001100100000011111111100011110010111001001011000011111111110000100010000","00001110000011111110000000011010010000001001011000000011111111000000110000","00000110000000000000000011011111110100100111011011000000000000000001110000","00000101001000000000001111000111011101111011110011100000000000011010100000","00000101100001000000111101000000001111100010000010111000000000110110100000","00000110100000000011111001000000100000001100000010111110000000000110100000","00000010110010001101100001100000011000011100000110001111110011000101100000","00000010110011000110100001110001000111100010001110001101100011000101000000","00000011010001100010000000111110000000000011111100000011000110001101000000","00000011001000100001110000111110000000000001111000000110000100001001000000","00000001001100110000111111111000000011000000011111111100001100011011000000","00000001000110011000000000000000000000000000000000000001011001110010000000","00000001100011001000000000001001000100100110010000001000011001100110000000","00000001100011001100000000000000001111110000000000100000110011001110000000","00000000100001100111000000111111111111111111111100000001100011000100000000","00000000110001110001111000000000000000000000000000001111000110011100000000","00000000011000110000111111111000000000000000001111111100001100101100000000","00000000011000011000000111111111111111111111111111100001001100011000000000","00000000001100011001100001111111000000000111111110000110011000010000000000","00000000000101001100110000000011111111111111100000001100110000110000000000","00000000000110100110011100000000000000000000000000111000110001100000000000","00000000000011100111001111100000000000000000000001110001100001000000000000","00000000000001110011000011111100000000000000011111100011001110000000000000","00000000000000111001100000111111110000000111110000000110011100000000000000","00000000000000011000110011010000110000001110000001001110011100000000000000","00000000000000001100111001001100110011001100000010011100111000000000000000","00000000000000000110011100101110110111000111001010011000110000000000000000","00000000000000000011001110000010100000000111111000110001100000000000000000","00000000000000000001100110000000100010000110010001100011000000000000000000","00000000000000000000100011000000100000000110000011000110000000000000000000","00000000000000000000010001100000100100100100000010001100000000000000000000","00000000000000000000001000101000110000100100000110011000000000000000000000","00000000000000000000000100011100110000001100011100110000000000000000000000","00000000000000000000000011001111110000001100111001000000000000000000000000","00000000000000000000000001100011010000001110000110000000000000000000000000","00000000000000000000000000011001010011001100001100000000000000000000000000","00000000000000000000000000001100010011001000010000000000000000000000000000","00000000000000000000000000000011000000000011000000000000000000000000000000","00000000000000000000000000000000011000011000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000000000"]};
+    const B36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+    const RAND_CODE = "01ABCDEF#@$%{}[]<>/*+-=0x";
+
+    // Precompute flat cell array once (zero allocations inside render loop!)
+    const cells = [];
+    const MW = MASK.w;
+    const MH = MASK.h;
+    for (let r = 0; r < MH; r++) {
+      const lRow = MASK.lum[r];
+      const eRow = MASK.edge[r];
+      for (let c = 0; c < MW; c++) {
+        const lumInt = B36.indexOf(lRow[c]);
+        const lum = lumInt / 35;
+        const isEdge = eRow[c] === "1";
+        if (lum < 0.04 && !isEdge) continue;
+
+        const normX = c / (MW - 1) - 0.5;
+        const normY = r / (MH - 1) - 0.5;
+        // Edge contour locks FIRST (0.2s–1.8s), studio shading sweeps across (1.6s–4.2s)
+        const sweep = (normY + 0.5) * 0.65 + (normX + 0.5) * 0.35;
+        const lockTime = isEdge
+          ? 0.22 + Math.random() * 1.35
+          : 1.45 + sweep * 2.35 + (Math.random() - 0.5) * 0.45;
+
+        const rampIdx = Math.min(RAMP.length - 1, Math.max(1, Math.floor(lum * (RAMP.length - 1))));
+        const shade = isEdge && lum < 0.16 ? 155 : Math.round(36 + lum * 219);
+        const bucket = Math.min(9, Math.max(0, Math.floor(((shade - 36) / 219) * 10)));
+
+        // v2.0 Sculpted 3D facial depth (nose bridge & cheekbones protrude forward in Z!)
+        const radial = Math.min(1, Math.hypot(normX * 1.15, normY * 0.92));
+        const domeZ = Math.max(0, 1 - radial * radial);
+        const nz = (domeZ * 0.28 + lum * 0.14 - 0.14);
+        // Approximate surface normal for moving dynamic studio rim light
+        const nLen = Math.hypot(-normX * 1.4, -normY * 1.1, 0.72) || 1;
+        const surfX = (-normX * 1.4) / nLen;
+        const surfY = (-normY * 1.1) / nLen;
+        const surfZ = 0.72 / nLen;
+
+        cells.push({
+          c,
+          r,
+          nx: normX,
+          ny: normY,
+          nz,
+          surfX,
+          surfY,
+          surfZ,
+          lum,
+          isEdge,
+          char: RAMP[rampIdx],
+          bit: (c + r) & 1 ? "1" : "0",
+          bucket,
+          lockTime,
+          scrambleUntil: 0,
+          seed: Math.floor(Math.random() * RAND_CODE.length),
+          scatterX: (Math.random() - 0.5) * 1.1,
+          scatterY: (Math.random() - 0.5) * 0.9,
+          scatterZ: (Math.random() * 0.9 + 0.15)
+        });
+      }
+    }
+
+    const BUCKET_COLORS = Array.from({ length: 10 }, (_, b) => {
+      const g = Math.round(36 + (b / 9) * 219);
+      return `rgb(${g},${g},${g})`;
+    });
+    const bucketQueues = Array.from({ length: 10 }, () => []);
+    const scrambleQueue = [];
+    const stormEdgeQueue = [];
+    const stormFillQueue = [];
+    const clickRipples = [];
+
+    /* =====================================================================
+       ULTRA-LIGHT SINGLE CANVAS RENDERER (Zero blur, Zero shadowBlur)
+    ===================================================================== */
+    const canvas = document.getElementById("mask-canvas");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const trailCanvas = document.getElementById("trail-canvas");
+    const tCtx = trailCanvas.getContext("2d", { alpha: true });
+    const scrollProgressEl = document.getElementById("scrollProgress");
+
+    // v3.0 Cached offscreen film-grain tile (built ONCE, ~0.05ms/frame to stamp)
+    const grainCanvas = document.createElement("canvas");
+    grainCanvas.width = 128;
+    grainCanvas.height = 128;
+    const gCtx = grainCanvas.getContext("2d");
+    const gImg = gCtx.createImageData(128, 128);
+    for (let i = 0; i < gImg.data.length; i += 4) {
+      const v = (Math.random() * 255) | 0;
+      gImg.data[i] = v;
+      gImg.data[i + 1] = v;
+      gImg.data[i + 2] = v;
+      gImg.data[i + 3] = 10;
+    }
+    gCtx.putImageData(gImg, 0, 0);
+    let grainPattern = null;
+
+    // Velocity tracking for optical ghost double-exposure on fast 3D mask rotation
+    let prevRotY = 0;
+    let prevRotX = 0;
+    let lastFontSize = -1;
+    let cachedDocMax = 1;
+    const azReadoutEl = document.getElementById("azReadout");
+
+    const haloCanvas = document.createElement("canvas");
+    haloCanvas.width = 256;
+    haloCanvas.height = 256;
+    const hCtx = haloCanvas.getContext("2d");
+    const hGrad = hCtx.createRadialGradient(128, 118, 10, 128, 128, 126);
+    hGrad.addColorStop(0, "rgba(255,255,255,0.10)");
+    hGrad.addColorStop(0.45, "rgba(180,180,180,0.035)");
+    hGrad.addColorStop(1, "rgba(0,0,0,0)");
+    hCtx.fillStyle = hGrad;
+    hCtx.fillRect(0, 0, 256, 256);
+
+    function updateDocMax() {
+      cachedDocMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    }
+    const introHud = document.getElementById("introHud");
+    const introStatus = document.getElementById("introStatus");
+    const introBarFill = document.getElementById("introBarFill");
+    const glitchBar = document.getElementById("glitchBar");
+    const heroTitle = document.getElementById("heroTitle");
+    function decodeHeroTitle() {
+      const target = "Masferd";
+      const pool = "0123456789ABCDEF#";
+      let iter = 0;
+      clearInterval(heroTitle._dt);
+      heroTitle._dt = setInterval(() => {
+        heroTitle.textContent = target.split("").map((ch, idx) => (
+          idx < iter ? target[idx] : pool[(Math.random() * pool.length) | 0]
+        )).join("");
+        iter += 0.35;
+        if (iter >= target.length) {
+          heroTitle.textContent = target;
+          clearInterval(heroTitle._dt);
+        }
+      }, 36);
+    }
+
+    const INTRO_DURATION = 5.2; // Dramatic 5.2-second compilation sequence!
+    const TRANSITION_START = 4.4;
+    let startTime = performance.now();
+    let introDone = false;
+    let boomPlayed = false;
+    let lastSoundAt = 0;
+
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
+    let mx = vw * 0.5;
+    let my = vh * 0.5;
+    let smx = mx;
+    let smy = my;
+    let lastTrail = 0;
+    const trail = [];
+
+    let dpr = 1;
+    let nodes = [];
+    function initNodes() {
+      const count = vw > 900 ? 22 : 12;
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * vw,
+        y: Math.random() * vh,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: (Math.random() - 0.5) * 0.28,
+        r: Math.random() < 0.35 ? 1.8 : 1.15
+      }));
+    }
+
+    function resize() {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, vw > 900 ? 1.5 : 1.25);
+      canvas.width = Math.max(1, Math.floor(vw * dpr));
+      canvas.height = Math.max(1, Math.floor(vh * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      trailCanvas.width = Math.max(1, Math.floor(vw * dpr));
+      trailCanvas.height = Math.max(1, Math.floor(vh * dpr));
+      tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initNodes();
+      updateDocMax();
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    let tabVisible = true;
+    document.addEventListener("visibilitychange", () => {
+      tabVisible = !document.hidden;
+    });
+
+    // Click ripple across the mask + tactile radial hex spark burst anywhere on screen!
+    window.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("a, button, input, textarea, .blog-card")) return;
+      const cx = e.clientX;
+      const cy = e.clientY;
+      for (let k = 0; k < 8; k++) {
+        if (trail.length > 42) trail.shift();
+        const ang = (Math.PI * 2 * k) / 8 + Math.random() * 0.25;
+        const spd = 1.6 + Math.random() * 1.4;
+        trail.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          boost: true,
+          ch: RAND_CODE[Math.floor(Math.random() * RAND_CODE.length)]
+        });
+      }
+      if (!introDone) return;
+      clickRipples.push({ x: cx, y: cy, born: performance.now() });
+      if (clickRipples.length > 3) clickRipples.shift();
+      playTick(540 + Math.random() * 240, 0.032, 0.24);
+    });
+
+    // Replay Intro button (in footer, never a skip button during intro)
+    document.getElementById("replayIntroBtn").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      startTime = performance.now();
+      introDone = false;
+      boomPlayed = false;
+      lastSoundAt = 0;
+      document.body.classList.remove("revealed");
+      document.body.classList.add("intro-lock");
+      introHud.classList.remove("done");
+      introBarFill.style.width = "0%";
+      for (let i = 0; i < cells.length; i++) cells[i].scrambleUntil = 0;
+      if (soundOn) playKeyNoise(0.32);
+    });
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function triggerGlitch() {
+      glitchBar.style.top = `${Math.floor(Math.random() * 82 + 8)}%`;
+      glitchBar.classList.remove("fire");
+      void glitchBar.offsetWidth;
+      glitchBar.classList.add("fire");
+      heroTitle.classList.add("glitch-text");
+      setTimeout(() => heroTitle.classList.remove("glitch-text"), 180);
+    }
+
+    // Zero random stray line artifacts — glitch fires strictly on intentional lock/mode switch.
+
+    // Optional smooth tilt-to-rotate on supported mobile devices
+    window.addEventListener("deviceorientation", (e) => {
+      if (e.gamma === null || e.beta === null) return;
+      const g = Math.max(-25, Math.min(25, e.gamma));
+      const b = Math.max(15, Math.min(75, e.beta)) - 45;
+      mx = vw * 0.5 + (g / 25) * vw * 0.45;
+      my = vh * 0.5 + (b / 30) * vh * 0.45;
+    }, { passive: true });
+
+    function pushTrailGlyph(x, y, boost) {
+      const now = performance.now();
+      if (now - lastTrail < 18) return;
+      lastTrail = now;
+      const cap = vw > 720 ? 34 : 26;
+      if (trail.length >= cap) trail.shift();
+      trail.push({
+        x: x + (Math.random() - 0.5) * 10,
+        y: y + (Math.random() - 0.5) * 8,
+        vy: -0.6 - Math.random() * 0.7,
+        life: 1,
+        boost: !!boost,
+        ch: RAND_CODE[Math.floor(Math.random() * RAND_CODE.length)]
+      });
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      const isTouch = e.pointerType === "touch";
+      pushTrailGlyph(mx, isTouch ? my - 22 : my, isTouch);
+    }, { passive: true });
+
+
+
+    // v2.0 Render mode switcher (Studio / Contour / Binary)
+    let maskMode = "studio";
+    const maskModesEl = document.getElementById("maskModes");
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        maskMode = btn.dataset.mode;
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        triggerGlitch();
+        playTick(maskMode === "contour" ? 1320 : (maskMode === "binary" ? 860 : 620), 0.055, 0.3);
+        const nowBurst = performance.now();
+        for (let i = 0; i < cells.length; i++) {
+          if (Math.random() < 0.35) cells[i].scrambleUntil = nowBurst + 160 + Math.random() * 200;
+        }
+      });
+    });
+
+    // Rotating philosophical signal quotes
+    const QUOTES = [
+      "“Ada hal yang lebih menarik saat dibongkar sendiri.”",
+      "“Yang terlihat di permukaan jarang berupa keseluruhan.”",
+      "“Sebagian sengaja dibiarkan terbuka. Sebagian belum.”",
+      "“Tidak perlu ramai untuk benar.”",
+      "“Jika terasa asing, berarti jalurnya tepat.”"
+    ];
+    let quoteIdx = 0;
+    const quoteTextEl = document.getElementById("quoteText");
+    document.getElementById("nextQuoteBtn").addEventListener("click", () => {
+      quoteIdx = (quoteIdx + 1) % QUOTES.length;
+      quoteTextEl.textContent = QUOTES[quoteIdx];
+      playTick(720, 0.03, 0.22);
+    });
+
+    let frame = 0;
+    function render() {
+      requestAnimationFrame(render);
+      if (!tabVisible) return;
+      frame++;
+      const nowMs = performance.now();
+      const elapsed = (nowMs - startTime) / 1000;
+
+      // Smooth cursor parallax
+      smx += (mx - smx) * 0.08;
+      smy += (my - smy) * 0.08;
+
+      // Intro progress HUD & loud keystroke typing clicks
+      if (!introDone) {
+        const pct = Math.min(100, Math.floor((elapsed / TRANSITION_START) * 100));
+        introBarFill.style.width = `${pct}%`;
+        if (elapsed < 1.7) {
+          introStatus.textContent = `SCANNING // ${String(pct).padStart(2, "0")}%`;
+        } else if (elapsed < TRANSITION_START) {
+          introStatus.textContent = `SHADING // ${String(pct).padStart(2, "0")}%`;
+        } else {
+          introStatus.textContent = `READY // 100%`;
+        }
+
+        if (soundOn && elapsed < TRANSITION_START && nowMs - lastSoundAt > (elapsed < 1.7 ? 52 : 70)) {
+          lastSoundAt = nowMs;
+          playKeyNoise(elapsed < 1.7 ? 0.36 : 0.28);
+          if (Math.random() < 0.38) playTick(950 + Math.random() * 650, 0.018, 0.16);
+        }
+
+        if (elapsed >= TRANSITION_START && !boomPlayed) {
+          boomPlayed = true;
+          triggerGlitch();
+          playLockBoom();
+          document.body.classList.add("revealed");
+          document.body.classList.remove("intro-lock");
+          introHud.classList.add("done");
+          decodeHeroTitle();
+        }
+        if (elapsed >= INTRO_DURATION + 0.5) {
+          introDone = true;
+        }
+      }
+
+      // Transition interpolation (0 = centered intro, 1 = resting hero side)
+      const shiftT = elapsed <= TRANSITION_START
+        ? 0
+        : Math.min(1, (elapsed - TRANSITION_START) / 1.05);
+      const easeShift = easeOutCubic(shiftT);
+
+      // Update 1px scroll progress bar using cached docMax (ZERO layout thrash!)
+      scrollProgressEl.style.width = `${Math.min(100, (window.scrollY / cachedDocMax) * 100).toFixed(2)}%`;
+
+      // Pure black studio canvas wipe
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, vw, vh);
+
+      // v3.0 Ultra-subtle cached cinema grain overlay
+      if (!grainPattern) grainPattern = ctx.createPattern(grainCanvas, "repeat");
+      if (grainPattern) {
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(0, 0, vw, vh);
+      }
+
+      // Lightweight monochrome ambient nodes drifting in empty dark space
+      const linkDist = vw > 900 ? 115 : 88;
+      ctx.globalAlpha = 1;
+      for (let ni = 0; ni < nodes.length; ni++) {
+        const nd = nodes[ni];
+        nd.x += nd.vx;
+        nd.y += nd.vy;
+        if (nd.x < 0 || nd.x > vw) nd.vx *= -1;
+        if (nd.y < 0 || nd.y > vh) nd.vy *= -1;
+
+        // Subtle attraction/link to cursor or finger
+        const mMan = Math.abs(nd.x - mx) + Math.abs(nd.y - my);
+        if (mMan < 160) {
+          const alpha = (1 - mMan / 160) * 0.34;
+          ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(nd.x | 0, nd.y | 0);
+          ctx.lineTo(mx | 0, my | 0);
+          ctx.stroke();
+        }
+
+        for (let nj = ni + 1; nj < nodes.length; nj++) {
+          const o = nodes[nj];
+          const d = Math.abs(nd.x - o.x) + Math.abs(nd.y - o.y);
+          if (d < linkDist) {
+            const a = (1 - d / linkDist) * 0.16;
+            ctx.strokeStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(nd.x | 0, nd.y | 0);
+            ctx.lineTo(o.x | 0, o.y | 0);
+            ctx.stroke();
+          }
+        }
+
+        ctx.fillStyle = mMan < 160 ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.32)";
+        ctx.fillRect((nd.x - nd.r) | 0, (nd.y - nd.r) | 0, nd.r * 2, nd.r * 2);
+      }
+
+      // Compute mask center & scale for intro vs desktop hero vs mobile hero
+      const isDesktop = vw > 960;
+      const introSize = Math.min(vw * 0.86, vh * 0.78);
+      const heroSize = isDesktop ? Math.min(vw * 0.44, vh * 0.74) : Math.min(vw * 0.76, vh * 0.44);
+
+      const startX = vw * 0.5;
+      const startY = vh * 0.48;
+      const endX = isDesktop ? vw * 0.73 : vw * 0.5;
+      const endY = isDesktop ? vh * 0.52 : vh * 0.27;
+
+      // Subtle scroll fade once scrolled well past Hero (saves CPU when reading below)
+      const scrollRatio = Math.min(1, window.scrollY / (vh * 0.88));
+      const maskAlpha = 1 - scrollRatio * 0.92;
+
+      // Prune expired click ripples
+      for (let ri = clickRipples.length - 1; ri >= 0; ri--) {
+        if (nowMs - clickRipples[ri].born > 650) clickRipples.splice(ri, 1);
+      }
+
+      // Show mode switcher only while near the Hero section
+      maskModesEl.classList.toggle("visible", scrollRatio < 0.65);
+
+      if (maskAlpha > 0.04) {
+        // Real 3D rotation angles driven by cursor + subtle breathing sway
+        const cursorNX = (smx / Math.max(1, vw) - 0.5) * 2;
+        const cursorNY = (smy / Math.max(1, vh) - 0.5) * 2;
+        const rotY = (cursorNX * 0.38 + Math.sin(elapsed * 0.55) * 0.05) * easeShift;
+        const rotX = (-cursorNY * 0.24 + Math.cos(elapsed * 0.42) * 0.03) * easeShift;
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+        // Moving studio key-light vector tracking the cursor
+        const lxRaw = cursorNX * 0.85 - 0.25;
+        const lyRaw = cursorNY * 0.75 - 0.35;
+        const lzRaw = 0.82;
+        const lLen = Math.hypot(lxRaw, lyRaw, lzRaw) || 1;
+        const lx = lxRaw / lLen, ly = lyRaw / lLen, lz = lzRaw / lLen;
+
+        // Scroll-driven 3D deconstruction burst
+        const explode = Math.max(0, (scrollRatio - 0.08) * 1.15);
+
+        const curX = startX + (endX - startX) * easeShift;
+        const curY = startY + (endY - startY) * easeShift;
+        const curSize = introSize + (heroSize - introSize) * easeShift;
+
+        // v4.0 Pre-baked studio rim-light halo (single GPU blit, ZERO heap allocation!)
+        ctx.globalAlpha = maskAlpha;
+        ctx.drawImage(haloCanvas, curX - curSize * 0.68, curY - curSize * 0.68, curSize * 1.36, curSize * 1.36);
+
+        if ((frame & 3) === 0 && azReadoutEl) {
+          const fy = (rotY >= 0 ? "+" : "") + rotY.toFixed(2);
+          const fx = (rotX >= 0 ? "+" : "") + rotX.toFixed(2);
+          azReadoutEl.textContent = `Y:${fy} X:${fx}`;
+        }
+
+        // Velocity-reactive ghost echo offset when rotating mask rapidly
+        const angVel = Math.min(1, (Math.abs(rotY - prevRotY) + Math.abs(rotX - prevRotX)) * 18);
+        const ghostDx = (rotY - prevRotY) * 260;
+        const ghostDy = (rotX - prevRotX) * 220;
+        prevRotY = rotY;
+        prevRotX = rotX;
+
+        // Razor-thin studio scan bar sweeping during dramatic 5.2s intro
+        if (!introDone && elapsed < TRANSITION_START) {
+          const scanY = curY - curSize * 0.5 + (elapsed / TRANSITION_START) * curSize;
+          ctx.fillStyle = "rgba(255,255,255,0.16)";
+          ctx.fillRect(curX - curSize * 0.48, scanY | 0, curSize * 0.96, 1);
+          ctx.fillStyle = "rgba(255,255,255,0.45)";
+          ctx.fillRect(curX - curSize * 0.48, scanY | 0, 14, 1);
+          ctx.fillRect(curX + curSize * 0.48 - 14, scanY | 0, 14, 1);
+        }
+        const cellH = curSize / MH;
+        const fontSize = Math.max(7, Math.round(cellH * 1.2));
+
+        if (fontSize !== lastFontSize) {
+          lastFontSize = fontSize;
+          ctx.font = `700 ${fontSize}px ui-monospace, Menlo, Consolas, monospace`;
+        }
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.globalAlpha = maskAlpha;
+
+        const brushRadius = isDesktop ? 58 : 42;
+        const brushRadiusSq = brushRadius * brushRadius;
+
+        for (let b = 0; b < 10; b++) bucketQueues[b].length = 0;
+        scrambleQueue.length = 0;
+        stormEdgeQueue.length = 0;
+        stormFillQueue.length = 0;
+
+        for (let i = 0; i < cells.length; i++) {
+          const cell = cells[i];
+
+          // Contour mode draws crisp wireframe edges only
+          if (maskMode === "contour" && !cell.isEdge && elapsed >= cell.lockTime) continue;
+
+          // Base 3D coordinates + scroll Z-explosion
+          let x3 = cell.nx + cell.scatterX * explode;
+          let y3 = cell.ny + cell.scatterY * explode;
+          let z3 = cell.nz + cell.scatterZ * explode * 0.8;
+
+          // Rotate around Y then X
+          const rx = x3 * cosY + z3 * sinY;
+          const rz1 = -x3 * sinY + z3 * cosY;
+          const ry = y3 * cosX - rz1 * sinX;
+          const rz = y3 * sinX + rz1 * cosX;
+
+          // Perspective projection (true volumetric depth!)
+          const persp = 1.65 / Math.max(0.45, 1.65 - rz);
+          const x = curX + rx * curSize * persp;
+          const y = curY + ry * curSize * persp;
+
+          if (elapsed < cell.lockTime) {
+            if (elapsed > cell.lockTime - 0.55) {
+              const ch = RAND_CODE[(frame + cell.seed + i) % RAND_CODE.length];
+              (cell.isEdge ? stormEdgeQueue : stormFillQueue).push(ch, x | 0, y | 0);
+            }
+            continue;
+          }
+
+          let rippleBoost = 0;
+          if (easeShift > 0.85 && scrollRatio < 0.7) {
+            const dx = x - mx;
+            const dy = y - my;
+            if (dx * dx + dy * dy < brushRadiusSq) {
+              cell.scrambleUntil = nowMs + 220;
+            }
+            for (let ri = 0; ri < clickRipples.length; ri++) {
+              const rp = clickRipples[ri];
+              const age = (nowMs - rp.born) / 650;
+              const radius = age * curSize * 0.65;
+              const dist = Math.hypot(x - rp.x, y - rp.y);
+              if (Math.abs(dist - radius) < 24) {
+                cell.scrambleUntil = nowMs + 190;
+                rippleBoost = (1 - age) * 18;
+              }
+            }
+          }
+
+          const drawX = (x + (rippleBoost ? (cell.nx * rippleBoost) : 0)) | 0;
+          const drawY = (y + (rippleBoost ? (cell.ny * rippleBoost) : 0)) | 0;
+
+          if (nowMs < cell.scrambleUntil) {
+            const ch = RAND_CODE[(frame + cell.seed) % RAND_CODE.length];
+            scrambleQueue.push(ch, drawX, drawY);
+          } else if (maskMode === "contour") {
+            bucketQueues[cell.lum > 0.45 ? 9 : 6].push(cell.isEdge ? "+" : ":", drawX, drawY);
+          } else {
+            // Dynamic studio spotlight modulation (Lambertian dot product)
+            const dot = cell.surfX * lx + cell.surfY * ly + cell.surfZ * lz;
+            const lit = Math.max(0.62, Math.min(1.38, 0.72 + dot * 0.62));
+            const dynBucket = Math.min(9, Math.max(0, Math.round(cell.bucket * lit)));
+            // Subtle living chiaroscuro scan wave sweeping vertically across the 3D mask
+            const wavePos = ((elapsed * 0.28) % 1.8) - 0.9;
+            const waveDist = Math.abs(cell.ny - wavePos);
+            const scanBoost = waveDist < 0.08 ? (1 - waveDist / 0.08) * 0.34 : 0;
+            const depthFade = Math.max(0.55, Math.min(1.18, 0.92 + rz * 1.15));
+            const finalBucket = Math.min(9, Math.max(0, Math.round((cell.bucket * lit * depthFade) + scanBoost * 3)));
+            const HEX_SET = "0123456789ABCDEF";
+            const glyph = maskMode === "hex"
+              ? HEX_SET[(cell.bucket + cell.seed + ((frame >> 3) & 15)) & 15]
+              : maskMode === "binary"
+                ? (((frame + cell.seed) & 15) === 0 ? (cell.bit === "1" ? "0" : "1") : cell.bit)
+                : cell.char;
+            bucketQueues[finalBucket].push(glyph, drawX, drawY);
+          }
+        }
+
+        // Batch draw by fillStyle (10 calls instead of ~4,462!)
+        for (let b = 0; b < 10; b++) {
+          const q = bucketQueues[b];
+          if (!q.length) continue;
+          ctx.fillStyle = BUCKET_COLORS[b];
+          for (let j = 0; j < q.length; j += 3) {
+            ctx.fillText(q[j], q[j + 1], q[j + 2]);
+          }
+        }
+        if (stormFillQueue.length) {
+          ctx.fillStyle = "#3a3a3a";
+          for (let j = 0; j < stormFillQueue.length; j += 3) ctx.fillText(stormFillQueue[j], stormFillQueue[j + 1], stormFillQueue[j + 2]);
+        }
+        if (stormEdgeQueue.length) {
+          ctx.fillStyle = "#b0b0b0";
+          for (let j = 0; j < stormEdgeQueue.length; j += 3) ctx.fillText(stormEdgeQueue[j], stormEdgeQueue[j + 1], stormEdgeQueue[j + 2]);
+        }
+        if (scrambleQueue.length) {
+          ctx.fillStyle = "#ffffff";
+          for (let j = 0; j < scrambleQueue.length; j += 3) ctx.fillText(scrambleQueue[j], scrambleQueue[j + 1], scrambleQueue[j + 2]);
+        }
+        // Subtle velocity ghost echo when spinning the 3D mask fast
+        if (angVel > 0.08 && easeShift > 0.8) {
+          ctx.globalAlpha = maskAlpha * angVel * 0.24;
+          ctx.fillStyle = "#d4d4d4";
+          const gq = bucketQueues[9];
+          for (let j = 0; j < gq.length; j += 6) {
+            ctx.fillText(gq[j], (gq[j + 1] - ghostDx) | 0, (gq[j + 2] - ghostDy) | 0);
+          }
+          ctx.globalAlpha = maskAlpha;
+        }
+      }
+
+      // Draw crisp foreground cursor / touch code trail (visible from Hero to Footer!)
+      tCtx.clearRect(0, 0, vw, vh);
+      if (trail.length) {
+        tCtx.textAlign = "center";
+        tCtx.textBaseline = "middle";
+        for (let i = trail.length - 1; i >= 0; i--) {
+          const t = trail[i];
+          if (t.vx) t.x += t.vx;
+          t.y += t.vy;
+          if (t.vx) { t.vx *= 0.94; t.vy *= 0.94; }
+          t.life -= 0.03;
+          if (t.life <= 0) {
+            trail.splice(i, 1);
+            continue;
+          }
+          tCtx.font = t.boost
+            ? "700 14px ui-monospace, Menlo, Consolas, monospace"
+            : "700 12px ui-monospace, Menlo, Consolas, monospace";
+          tCtx.fillStyle = `rgba(255,255,255,${(t.life * 0.92).toFixed(2)})`;
+          tCtx.fillText(t.ch, t.x | 0, t.y | 0);
+        }
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
