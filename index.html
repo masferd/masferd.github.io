@@ -3287,15 +3287,36 @@
           if (!this.ctx) return;
 
           this.direction = options.direction || "left";
-          this.speed = options.speed || 0.082;
+          this.speed = options.speed || 0.088;
           this.flapSpeed = options.flapSpeed || 7.6;
           this.particleRate = options.particleRate || 0.55;
           this.phaseOffset = options.phaseOffset || 0;
           this.bobAmp = options.bobAmp || 12;
 
+          // Trim kolom kosong kiri/kanan pada frame agar tidak ada jeda transparan saat wrap-around
+          let minCol = data.cols;
+          let maxCol = 0;
+          for (let f = 0; f < data.frames.length; f++) {
+            const frame = data.frames[f];
+            for (let y = 0; y < frame.length; y++) {
+              const row = frame[y];
+              for (let x = 0; x < row.length; x++) {
+                if (row[x] !== " ") {
+                  if (x < minCol) minCol = x;
+                  if (x > maxCol) maxCol = x;
+                }
+              }
+            }
+          }
+          if (minCol > maxCol) { minCol = 0; maxCol = data.cols - 1; }
+
+          const trimmedFrames = data.frames.map((frame) =>
+            frame.map((line) => line.slice(minCol, maxCol + 1))
+          );
+
           this.frames = this.direction === "left"
-            ? data.frames
-            : data.frames.map((frame) =>
+            ? trimmedFrames
+            : trimmedFrames.map((frame) =>
                 frame.map((line) =>
                   line
                     .split("")
@@ -3306,72 +3327,48 @@
               );
 
           this.rows = data.rows;
-          this.cols = data.cols;
+          this.cols = maxCol - minCol + 1;
           this.glints = createGoldGlints(16, this.rows * this.cols);
           this.rampStyles = {};
           for (let k = 0; k < RAMP.length; k++) {
             const lum = k / (RAMP.length - 1);
-            const shade = Math.round(lerp(148, 248, lum));
-            this.rampStyles[RAMP[k]] = `rgba(${shade},${shade},${shade - 2},${clamp(0.45 + lum * 0.55, 0.35, 0.98).toFixed(2)})`;
+            const shade = Math.round(lerp(168, 252, lum));
+            this.rampStyles[RAMP[k]] = `rgba(${shade},${shade},${shade - 2},${clamp(0.58 + lum * 0.42, 0.50, 0.99).toFixed(2)})`;
           }
           this.glintMap = new Map();
 
-          this.progress = this.direction === "left" ? 0.35 : 0.25;
+          this.progress = this.direction === "left" ? 0.42 : 0.34;
           this.time = this.phaseOffset;
           this.trail = [];
           this.lastTime = performance.now();
-          this.isVisible = true;
           this.rafId = 0;
-
-          const ensureRunning = () => {
-            if (!document.hidden && !prefersReducedMotion) {
-              this.isVisible = true;
-              this.startLoop();
-            }
-          };
 
           this.resize();
           if (typeof ResizeObserver !== "undefined") {
             this.ro = new ResizeObserver(() => {
               this.resize();
-              ensureRunning();
+              this.startLoop();
             });
             this.ro.observe(this.canvas);
           } else {
             window.addEventListener("resize", () => {
               this.resize();
-              ensureRunning();
+              this.startLoop();
             }, { passive: true });
           }
 
-          if (typeof IntersectionObserver !== "undefined") {
-            this.io = new IntersectionObserver((entries) => {
-              const entry = entries[0];
-              if (!entry) return;
-              this.isVisible = entry.isIntersecting;
-              if (this.isVisible) this.startLoop();
-            }, { threshold: 0, rootMargin: "240px 0px" });
-            this.io.observe(this.canvas);
-          }
-
-          window.addEventListener("masferd:intro-done", () => {
+          const kick = () => {
             this.resize();
-            ensureRunning();
-          });
-
-          window.addEventListener("scroll", () => {
-            const rect = this.canvas.getBoundingClientRect();
-            const vh = window.innerHeight || document.documentElement.clientHeight;
-            if (rect.bottom >= -240 && rect.top <= vh + 240) {
-              ensureRunning();
-            }
-          }, { passive: true });
-
+            this.startLoop();
+          };
+          window.addEventListener("masferd:intro-done", kick);
+          window.addEventListener("hashchange", kick);
+          window.addEventListener("load", kick);
           document.addEventListener("visibilitychange", () => {
-            if (!document.hidden && this.isVisible) this.startLoop();
+            if (!document.hidden) this.startLoop();
           });
 
-          // Pastikan animasi langsung siap berjalan sejak awal
+          // Pastikan animasi langsung berjalan terus-menerus tanpa bergantung pada IntersectionObserver
           this.startLoop();
         }
 
@@ -3380,14 +3377,14 @@
           const parentW = this.canvas.parentElement ? this.canvas.parentElement.clientWidth : 0;
           const w = Math.max(280, rect.width || parentW || window.innerWidth || 320);
           const h = Math.max(150, rect.height || 210);
-          const dpr = getDpr();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
           this.w = w;
           this.h = h;
           this.canvas.width = Math.floor(w * dpr);
           this.canvas.height = Math.floor(h * dpr);
           this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-          this.fontSize = clamp(w * 0.0128, 8.2, 13.8);
+          this.fontSize = clamp(w * 0.0132, 8.6, 14.0);
           this.cellW = this.fontSize * 0.62;
           this.cellH = this.fontSize * 1.04;
           this.birdW = this.cols * this.cellW;
@@ -3396,7 +3393,7 @@
         }
 
         startLoop() {
-          if (this.rafId || document.hidden || !this.isVisible) return;
+          if (this.rafId || document.hidden) return;
           this.lastTime = performance.now();
           const tick = (now) => {
             const dt = Math.min((now - this.lastTime) / 1000, 0.05);
@@ -3408,7 +3405,7 @@
             }
             this.updateTrail(dt);
             this.draw();
-            if (this.isVisible && !document.hidden && !prefersReducedMotion) {
+            if (!document.hidden && !prefersReducedMotion) {
               this.rafId = requestAnimationFrame(tick);
             } else {
               this.rafId = 0;
@@ -3418,10 +3415,18 @@
         }
 
         getBirdPosition() {
-          const wrapSpan = this.w + this.birdW;
+          if (prefersReducedMotion) {
+            return {
+              x: (this.w - this.birdW) * 0.5,
+              y: (this.h - this.birdH) * 0.5,
+              wrapSpan: this.w + this.birdW
+            };
+          }
+          // wrapSpan = lebar kanvas tepat agar begitu keluar satu sisi, burung langsung muncul di sisi berlawanan
+          const wrapSpan = this.w + this.birdW * 0.85;
           const x = this.direction === "left"
             ? this.w - this.progress * wrapSpan
-            : -this.birdW + this.progress * wrapSpan;
+            : -this.birdW * 0.85 + this.progress * wrapSpan;
           const bob = Math.sin(this.time * (this.flapSpeed * 0.78)) * this.bobAmp;
           const y = (this.h - this.birdH) * 0.5 + bob;
           return { x, y, wrapSpan };
@@ -3431,7 +3436,7 @@
           if (prefersReducedMotion) return;
           const pos = this.getBirdPosition();
           if (Math.random() < this.particleRate && this.trail.length < 34) {
-            const tailX = this.direction === "left" ? pos.x + this.birdW * 0.85 : pos.x + this.birdW * 0.15;
+            const tailX = this.direction === "left" ? pos.x + this.birdW * 0.92 : pos.x + this.birdW * 0.08;
             const tailY = pos.y + this.birdH * 0.52 + (Math.random() - 0.5) * 26;
             this.trail.push({
               x: tailX, y: tailY,
@@ -3453,9 +3458,9 @@
           const ctx = this.ctx;
           ctx.clearRect(0, 0, this.w, this.h);
 
-          // Dotted gold horizon flight guide
+          // Garis panduan horizontal emas halus
           ctx.save();
-          ctx.strokeStyle = "rgba(218, 184, 108, 0.12)";
+          ctx.strokeStyle = "rgba(218, 184, 108, 0.14)";
           ctx.lineWidth = 1;
           ctx.setLineDash([3, 10]);
           ctx.beginPath();
@@ -3464,21 +3469,22 @@
           ctx.stroke();
           ctx.restore();
 
-          // Trailing code dust
+          // Debu kode di belakang burung
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.font = `${(this.fontSize * 1.05).toFixed(1)}px "JetBrains Mono", monospace`;
+          ctx.font = `${(this.fontSize * 1.05).toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
           for (let i = 0; i < this.trail.length; i++) {
             const p = this.trail[i];
-            const a = (1 - p.life / p.maxLife) * 0.68;
+            const a = (1 - p.life / p.maxLife) * 0.72;
             ctx.fillStyle = p.gold
               ? `rgba(236, 208, 138, ${a.toFixed(3)})`
-              : `rgba(244, 244, 242, ${(a * 0.62).toFixed(3)})`;
+              : `rgba(244, 244, 242, ${(a * 0.68).toFixed(3)})`;
             ctx.fillText(p.glyph, p.x, p.y);
           }
 
-          const frameIdx = Math.floor(this.time * this.flapSpeed) % this.frames.length;
+          const frameIdx = Math.floor(Math.max(0, this.time) * this.flapSpeed) % this.frames.length;
           const frame = this.frames[frameIdx];
+          if (!frame) return;
           const pos = this.getBirdPosition();
 
           // Render tanpa jeda: begitu keluar satu sisi, bagian burung langsung muncul di sisi berlawanan
@@ -3486,7 +3492,7 @@
           if (pos.x < 0) drawOffsets.push(pos.x + pos.wrapSpan);
           if (pos.x + this.birdW > this.w) drawOffsets.push(pos.x - pos.wrapSpan);
 
-          ctx.font = `400 ${this.fontSize.toFixed(2)}px "JetBrains Mono", monospace`;
+          ctx.font = `500 ${this.fontSize.toFixed(2)}px "JetBrains Mono", ui-monospace, monospace`;
           for (let o = 0; o < drawOffsets.length; o++) {
             const baseX = drawOffsets[o];
             for (let y = 0; y < frame.length; y++) {
@@ -3501,12 +3507,12 @@
                 let glyph = ch;
                 const glint = this.glintMap.get(y * this.cols + x);
                 if (ch === "<" || ch === ">" || ch === "=" || ch === "@") {
-                  ctx.fillStyle = "rgba(236, 208, 138, 0.96)";
+                  ctx.fillStyle = "rgba(236, 208, 138, 0.98)";
                 } else if (glint && glint.intensity > 0.25) {
                   if (glint.intensity > 0.6) glyph = glint.hex;
-                  ctx.fillStyle = `rgba(240, 212, 132, ${clamp(0.65 + glint.intensity * 0.35, 0, 1).toFixed(3)})`;
+                  ctx.fillStyle = `rgba(240, 212, 132, ${clamp(0.72 + glint.intensity * 0.28, 0, 1).toFixed(3)})`;
                 } else {
-                  ctx.fillStyle = this.rampStyles[ch] || "rgba(195,195,193,0.72)";
+                  ctx.fillStyle = this.rampStyles[ch] || "rgba(215,215,213,0.82)";
                 }
                 ctx.fillText(glyph, px, py);
               }
