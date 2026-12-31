@@ -4,8 +4,60 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#050505" />
-  <title>MASFERD — Anomaly Digital Portfolio</title>
-  <meta name="description" content="Tempat anomali yang tidak ditujukan untuk semua orang. Portofolio digital personal, Bitcoin, pemrograman tingkat rendah, dan eksperimen ASCII oleh MASFERD." />
+  <title>MASFERD — Portofolio Digital, Bitcoin &amp; Eksperimen Kode</title>
+  <meta name="description" content="Portofolio digital personal MASFERD: ekosistem Bitcoin, analisis on-chain, pemrograman tingkat rendah, simulasi interaktif, dan eksperimen ASCII yang disederhanakan." />
+  <meta name="keywords" content="MASFERD, portofolio digital, Bitcoin, on-chain, block explorer, pemrograman tingkat rendah, low-level programming, simulasi Bitcoin, DemoTrade, ASCII art, eksperimen kode" />
+  <meta name="author" content="MASFERD" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- Favicon (SVG inline self-contained) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23050505' stroke='%23c9a45c' stroke-width='2.5'/%3E%3Cpolygon points='32,8 37,13 32,18 27,13' fill='%23ecd08a'/%3E%3Cpath d='M16 48V24h5.5l10.5 14 10.5-14H48v24h-5.2V32.2L32 46.2 21.2 32.2V48H16z' fill='%23f4f4f2'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23050505' stroke='%23c9a45c' stroke-width='2.5'/%3E%3Cpolygon points='32,8 37,13 32,18 27,13' fill='%23ecd08a'/%3E%3Cpath d='M16 48V24h5.5l10.5 14 10.5-14H48v24h-5.2V32.2L32 46.2 21.2 32.2V48H16z' fill='%23f4f4f2'/%3E%3C/svg%3E" />
+  <link rel="mask-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,8 37,13 32,18 27,13' fill='%23000'/%3E%3Cpath d='M16 48V24h5.5l10.5 14 10.5-14H48v24h-5.2V32.2L32 46.2 21.2 32.2V48H16z' fill='%23000'/%3E%3C/svg%3E" color="#c9a45c" />
+
+  <!-- Open Graph / Social SEO -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="MASFERD" />
+  <meta property="og:title" content="MASFERD — Portofolio Digital, Bitcoin &amp; Eksperimen Kode" />
+  <meta property="og:description" content="Tempat anomali yang disederhanakan: ekosistem Bitcoin, analisis on-chain, pemrograman tingkat rendah, dan eksperimen interaktif oleh MASFERD." />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:site" content="@masferdbtc" />
+  <meta name="twitter:creator" content="@masferdbtc" />
+  <meta name="twitter:title" content="MASFERD — Portofolio Digital, Bitcoin &amp; Eksperimen Kode" />
+  <meta name="twitter:description" content="Ekosistem Bitcoin, analisis on-chain, pemrograman tingkat rendah, dan eksperimen ASCII oleh MASFERD." />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "name": "MASFERD",
+        "alternateName": "masferdbtc",
+        "description": "Kreator portofolio digital yang berfokus pada ekosistem Bitcoin, pemrograman tingkat rendah, dan eksperimen ASCII.",
+        "sameAs": [
+          "https://instagram.com/masferdbtc",
+          "https://x.com/masferdbtc",
+          "https://github.com/masferd",
+          "https://masferdbtc.github.io/"
+        ],
+        "knowsAbout": ["Bitcoin", "On-Chain Analysis", "Low-Level Programming", "SHA-256", "ASCII Art"]
+      },
+      {
+        "@type": "WebSite",
+        "name": "MASFERD — Portofolio Digital",
+        "inLanguage": "id-ID",
+        "description": "Portofolio digital personal MASFERD yang menampilkan ekosistem Bitcoin, pemrograman tingkat rendah, simulasi interaktif, dan eksperimen kode."
+      }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -48,17 +100,22 @@
       font-size: 16px;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
       overflow-x: clip;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100svh;
       background-color: var(--bg);
       color: var(--fg);
+      overflow-x: hidden;
       overflow-x: clip;
       position: relative;
       line-height: 1.65;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body.intro-locked {
@@ -82,6 +139,10 @@
 
     button, input, textarea {
       font-family: inherit;
+    }
+
+    a, button {
+      touch-action: manipulation;
     }
 
     .skip-link {
@@ -145,13 +206,16 @@
       position: fixed;
       inset: 0;
       z-index: 1000;
-      background: radial-gradient(circle at 50% 48%, #0e0d0b 0%, #030303 65%, #000000 100%);
+      height: 100vh;
+      height: 100svh;
+      height: 100dvh;
+      background: radial-gradient(circle at 50% 48%, #12100c 0%, #040404 62%, #000000 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: clamp(1rem, 3vw, 2.5rem);
-      transition: opacity 0.95s var(--ease-expo), transform 1.05s var(--ease-expo), visibility 0.95s;
+      padding: max(clamp(1rem, 3vw, 2.5rem), env(safe-area-inset-top)) max(clamp(1rem, 3vw, 2.5rem), env(safe-area-inset-right)) max(clamp(1rem, 3vw, 2.5rem), env(safe-area-inset-bottom)) max(clamp(1rem, 3vw, 2.5rem), env(safe-area-inset-left));
+      transition: opacity 1.15s var(--ease-expo), transform 1.25s var(--ease-expo), visibility 1.15s;
       overflow: hidden;
     }
 
@@ -201,11 +265,22 @@
     .intro-frame {
       position: relative;
       z-index: 3;
-      width: min(82vw, 540px);
+      width: min(86vw, 480px);
+      max-width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1.15rem;
+      gap: clamp(0.75rem, 2vh, 1.25rem);
+    }
+
+    .intro-brand-label {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      color: rgba(236, 208, 138, 0.85);
+      margin-bottom: 0.1rem;
     }
 
     .intro-top-meta {
@@ -222,12 +297,14 @@
     .intro-canvas-wrap {
       position: relative;
       width: 100%;
+      max-width: min(86vw, 58vh, 460px);
+      max-width: min(86vw, 58dvh, 460px);
       aspect-ratio: 1 / 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid rgba(201, 164, 92, 0.14);
-      box-shadow: 0 0 90px rgba(201, 164, 92, 0.08), inset 0 0 40px rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(201, 164, 92, 0.18);
+      box-shadow: 0 0 110px rgba(201, 164, 92, 0.11), inset 0 0 48px rgba(0, 0, 0, 0.9);
       background: #020202;
     }
 
@@ -315,14 +392,22 @@
       left: 0;
       right: 0;
       z-index: 100;
-      padding: 1.15rem var(--gutter);
+      padding: max(1rem, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) 1rem max(var(--gutter), env(safe-area-inset-left));
       transition: background 0.4s ease, border-color 0.4s ease;
       border-bottom: 1px solid transparent;
     }
 
     .site-header.is-scrolled {
-      background: rgba(5, 5, 5, 0.78);
-      border-bottom-color: rgba(244, 244, 242, 0.08);
+      background: rgba(5, 5, 5, 0.9);
+      border-bottom-color: rgba(244, 244, 242, 0.09);
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(12px)) or (backdrop-filter: blur(12px))) {
+      .site-header.is-scrolled {
+        background: rgba(5, 5, 5, 0.76);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+      }
     }
 
     .header-inner {
@@ -442,6 +527,7 @@
        06. HERO SECTION — MASFERD + REFERENCE ANONYMOUS MASK ASCII
        ===================================================================== */
     .hero {
+      min-height: 100vh;
       min-height: 100svh;
       display: flex;
       align-items: center;
@@ -844,7 +930,8 @@
     .bird-canvas {
       display: block;
       width: 100%;
-      height: clamp(170px, 24vw, 260px);
+      height: clamp(150px, 22vw, 250px);
+      min-height: 150px;
     }
 
     .bird-label {
@@ -1394,9 +1481,36 @@
     .site-footer {
       position: relative;
       z-index: 2;
-      padding: 2.8rem var(--gutter) 3rem;
+      padding: 2.8rem max(var(--gutter), env(safe-area-inset-right)) 1.5rem max(var(--gutter), env(safe-area-inset-left));
       border-top: 1px solid rgba(201, 164, 92, 0.26);
-      background: rgba(5, 5, 5, 0.72);
+      background: rgba(5, 5, 5, 0.78);
+      overflow: hidden;
+    }
+
+    /* Blazing ASCII Fire Stage (bottom-most visual) */
+    .fire-stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(5, 5, 5, 0.78) 0%, rgba(16, 6, 3, 0.92) 68%, #1a0702 100%);
+      padding-bottom: env(safe-area-inset-bottom);
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    .fire-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 100%, rgba(236, 150, 52, 0.18) 0%, rgba(184, 28, 20, 0.08) 45%, transparent 78%);
+    }
+
+    #fire-ascii-canvas {
+      display: block;
+      width: 100%;
+      height: clamp(135px, 21vw, 230px);
+      min-height: 135px;
     }
 
     .footer-inner {
@@ -1504,15 +1618,25 @@
 
     @media (max-width: 520px) {
       .site-header {
-        padding: 0.95rem 1.1rem;
+        padding: max(0.9rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.9rem max(1rem, env(safe-area-inset-left));
       }
       .brand-mark {
-        font-size: 0.8rem;
-        letter-spacing: 0.2em;
+        font-size: 0.78rem;
+        letter-spacing: 0.18em;
+      }
+      .site-nav {
+        gap: 0.75rem;
       }
       .nav-link {
+        font-size: 0.64rem;
+        letter-spacing: 0.1em;
+      }
+      .intro-meta {
         font-size: 0.62rem;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.14em;
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
       }
       .card-footer {
         flex-direction: column;
@@ -1566,10 +1690,7 @@
   <div id="intro-overlay" role="dialog" aria-modal="true" aria-label="Intro animasi ASCII MASFERD">
     <div class="cinema-bar cinema-bar--top" aria-hidden="true"></div>
     <div class="intro-frame">
-      <div class="intro-top-meta">
-        <span>MASFERD // ARCHIVE 01</span>
-        <span id="intro-frame-code">0x00</span>
-      </div>
+      <div class="intro-brand-label">MASFERD</div>
       <div class="intro-canvas-wrap">
         <canvas id="intro-ascii-canvas" aria-label="Ilustrasi potret ASCII MASFERD"></canvas>
       </div>
@@ -1577,8 +1698,8 @@
         <div class="intro-progress-fill" id="intro-progress-fill"></div>
       </div>
       <div class="intro-meta">
-        <span id="intro-status-text">INITIALIZING MATRIX...</span>
-        <button type="button" class="intro-skip-btn" id="intro-skip-btn">SKIP INTRO</button>
+        <span id="intro-status-text">MENGINISIALISASI RUANG...</span>
+        <button type="button" class="intro-skip-btn" id="intro-skip-btn">Lewati Intro</button>
       </div>
     </div>
     <div class="cinema-bar cinema-bar--bottom" aria-hidden="true"></div>
@@ -1592,9 +1713,9 @@
         <span>MASFERD</span>
       </a>
       <nav class="site-nav" aria-label="Navigasi utama">
-        <a href="#about" class="nav-link">About</a>
-        <a href="#projects" class="nav-link">Projects</a>
-        <a href="#contact" class="nav-link">Contact</a>
+        <a href="#about" class="nav-link">Tentang</a>
+        <a href="#projects" class="nav-link">Proyek</a>
+        <a href="#contact" class="nav-link">Kontak</a>
       </nav>
     </div>
   </header>
@@ -1605,18 +1726,17 @@
       <div class="container">
         <div class="hero-grid">
           <div class="hero-copy">
-            <span class="hero-tag">ANOMALY ARCHIVE // 01</span>
+            <span class="hero-tag">ARSIP DIGITAL</span>
             <h1 class="hero-title" id="hero-heading" aria-label="MASFERD"></h1>
             <div class="hero-title-rule" aria-hidden="true"></div>
             <p class="hero-desc">Tempat anomali yang tidak ditujukan untuk semua orang.</p>
             <div class="hero-meta-row">
               <a href="#projects" class="hero-cta">
-                <span>Explore Archive</span>
+                <span>Jelajahi Arsip</span>
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
                 </svg>
               </a>
-              <span class="hero-coord">ASCII ENGINE / 60FPS</span>
             </div>
           </div>
 
@@ -1624,15 +1744,12 @@
             <div class="mask-frame" id="mask-interact-area">
               <canvas id="mask-ascii-canvas" role="img" aria-label="Topeng Anonymous 3D monokrom dalam format ASCII art dengan bayangan dinamis dan kilau hex emas"></canvas>
             </div>
-            <div class="mask-caption">
-              <span>SCULPTED // 3D MATRIX</span>
-              <span>NODE // ANON-74×88</span>
-            </div>
+
           </div>
         </div>
       </div>
       <div class="scroll-cue" aria-hidden="true">
-        <span>Scroll</span>
+        <span>Gulir</span>
         <span class="scroll-cue-line"></span>
       </div>
     </section>
@@ -1647,14 +1764,11 @@
             <div class="about-canvas-frame" id="about-interact-area">
               <canvas id="about-ascii-canvas" role="img" aria-label="Potret profil digital MASFERD dalam bentuk ASCII art resolusi tinggi"></canvas>
             </div>
-            <div class="about-caption">
-              <span>IDENTITY // RECONSTRUCTED</span>
-              <span>92 × 58 MATRIX</span>
-            </div>
+
           </div>
 
           <div class="about-copy">
-            <span class="eyebrow">02 / Digital Identity</span>
+            <span class="eyebrow">Identitas Digital</span>
             <h2 class="about-heading" id="about-heading">Anomali yang disederhanakan.</h2>
             <div class="about-paragraphs">
               <p class="about-p">Mungkin akan masuk akal jika kamu menganggap website ini adalah website <span class="gold-word">anomali</span>.</p>
@@ -1663,8 +1777,8 @@
               <p class="about-p">Tempat untuk menyimpan eksperimen, karya, pemikiran, dan segala sesuatu yang menurut saya layak untuk <span class="gold-word">tidak dilupakan</span>.</p>
             </div>
             <div class="about-sig">
-              <span>BITCOIN · LOW-LEVEL · ASCII</span>
-              <span>ARCHIVE / PERSONAL</span>
+              <span>Bitcoin · Low-Level · ASCII</span>
+              <span>Arsip Personal</span>
             </div>
           </div>
         </div>
@@ -1674,23 +1788,23 @@
     <!-- 08. FIRST ASCII BIRD (RIGHT TO LEFT) -->
     <section class="bird-corridor" aria-label="Transisi animasi burung ASCII terbang dari kanan ke kiri">
       <canvas class="bird-canvas" id="bird-canvas-1" aria-hidden="true"></canvas>
-      <span class="bird-label" aria-hidden="true">VECTOR 01 // E→W</span>
+
     </section>
 
     <!-- 09. PROJECTS — DIGITAL ARCHIVE -->
     <section class="section" id="projects" aria-labelledby="projects-heading">
       <div class="container">
         <div class="projects-header">
-          <span class="eyebrow">03 / Digital Archive</span>
-          <h2 class="section-title" id="projects-heading">SELECTED PROJECTS</h2>
-          <p class="section-subtitle">Things built from curiosity, persistence, and impossible ideas.</p>
+          <span class="eyebrow">Arsip Digital</span>
+          <h2 class="section-title" id="projects-heading">PROYEK PILIHAN</h2>
+          <p class="section-subtitle">Karya yang dibangun dari rasa ingin tahu, ketekunan, dan ide-ide yang tampak mustahil.</p>
         </div>
 
         <!-- CATEGORY A — PROJECTS -->
         <div class="category-block">
           <div class="category-head">
-            <h3 class="category-name">Category A — Projects</h3>
-            <span class="category-count">05 ENTRIES</span>
+            <h3 class="category-name">Kategori A — Proyek</h3>
+            <span class="category-count">5 Proyek</span>
           </div>
 
           <div class="projects-grid">
@@ -1698,13 +1812,13 @@
               <div>
                 <div class="card-top">
                   <span class="card-num">01</span>
-                  <span class="card-cat">Bitcoin Ecosystem</span>
+                  <span class="card-cat">Ekosistem Bitcoin</span>
                 </div>
                 <div class="card-body">
                   <h4 class="card-title">MasFerdBTC — Bitcoin Ecosystem</h4>
                   <p class="card-desc">Portal ekosistem Bitcoin: data pasar dan on-chain, block explorer mainnet, simulasi lokal, panduan dari nol, dan 47 arsip Satoshi Nakamoto.</p>
                   <ul class="card-list" aria-label="Fitur utama">
-                    <li class="card-chip">Market &amp; On-Chain</li>
+                    <li class="card-chip">Pasar &amp; On-Chain</li>
                     <li class="card-chip">Mainnet Explorer</li>
                     <li class="card-chip">47 Arsip Satoshi</li>
                   </ul>
@@ -1712,7 +1826,7 @@
               </div>
               <div class="card-footer">
                 <a class="card-link" href="https://masferdbtc.github.io/" target="_blank" rel="noopener noreferrer">
-                  <span>Explore Project</span>
+                  <span>Lihat Proyek</span>
                   <span class="arrow" aria-hidden="true">↗</span>
                 </a>
                 <span class="card-domain">masferdbtc.github.io</span>
@@ -1737,7 +1851,7 @@
               </div>
               <div class="card-footer">
                 <a class="card-link" href="https://masferdbtc.github.io/bitcoin/" target="_blank" rel="noopener noreferrer">
-                  <span>Explore Project</span>
+                  <span>Lihat Proyek</span>
                   <span class="arrow" aria-hidden="true">↗</span>
                 </a>
                 <span class="card-domain">masferdbtc.github.io/bitcoin</span>
@@ -1758,7 +1872,7 @@
               </div>
               <div class="card-footer">
                 <a class="card-link" href="https://masferdbtc.github.io/terminal/" target="_blank" rel="noopener noreferrer">
-                  <span>Explore Project</span>
+                  <span>Lihat Proyek</span>
                   <span class="arrow" aria-hidden="true">↗</span>
                 </a>
                 <span class="card-domain">/terminal/</span>
@@ -1769,7 +1883,7 @@
               <div>
                 <div class="card-top">
                   <span class="card-num">04</span>
-                  <span class="card-cat">Simulation</span>
+                  <span class="card-cat">Simulasi</span>
                 </div>
                 <div class="card-body">
                   <h4 class="card-title">Bitcoin Sandbox — Simulation</h4>
@@ -1778,7 +1892,7 @@
               </div>
               <div class="card-footer">
                 <a class="card-link" href="https://masferdbtc.github.io/simulasi/" target="_blank" rel="noopener noreferrer">
-                  <span>Explore Project</span>
+                  <span>Lihat Proyek</span>
                   <span class="arrow" aria-hidden="true">↗</span>
                 </a>
                 <span class="card-domain">/simulasi/</span>
@@ -1789,7 +1903,7 @@
               <div>
                 <div class="card-top">
                   <span class="card-num">05</span>
-                  <span class="card-cat">Curriculum</span>
+                  <span class="card-cat">Kurikulum</span>
                 </div>
                 <div class="card-body">
                   <h4 class="card-title">Bitcoin Blog</h4>
@@ -1798,7 +1912,7 @@
               </div>
               <div class="card-footer">
                 <a class="card-link" href="https://masferdbitcoin.blogspot.com/" target="_blank" rel="noopener noreferrer">
-                  <span>Explore Project</span>
+                  <span>Lihat Proyek</span>
                   <span class="arrow" aria-hidden="true">↗</span>
                 </a>
                 <span class="card-domain">blogspot.com</span>
@@ -1810,8 +1924,8 @@
         <!-- CATEGORY B — WORKS, EXPERIMENTS & IMPOSSIBLE IDEAS -->
         <div class="category-block">
           <div class="category-head">
-            <h3 class="category-name">Category B — Works, Experiments &amp; Impossible Ideas</h3>
-            <span class="category-count">02 ACTIVE + 01 OPEN</span>
+            <h3 class="category-name">Kategori B — Karya, Eksperimen &amp; Ide Mustahil</h3>
+            <span class="category-count">2 Aktif · 1 Terbuka</span>
           </div>
 
           <div class="projects-grid">
@@ -1836,7 +1950,7 @@
               </div>
               <div class="card-footer">
                 <a class="card-link" href="https://masferdbtc.github.io/demo-trade/" target="_blank" rel="noopener noreferrer">
-                  <span>Explore Project</span>
+                  <span>Lihat Proyek</span>
                   <span class="arrow" aria-hidden="true">↗</span>
                 </a>
                 <span class="card-domain">masferdbtc.github.io/demo-trade</span>
@@ -1865,7 +1979,7 @@
               </div>
               <div class="card-footer">
                 <a class="card-link" href="https://masferd.github.io/lowlevel/" target="_blank" rel="noopener noreferrer">
-                  <span>Explore Project</span>
+                  <span>Lihat Proyek</span>
                   <span class="arrow" aria-hidden="true">↗</span>
                 </a>
                 <span class="card-domain">masferd.github.io/lowlevel</span>
@@ -1874,9 +1988,8 @@
 
             <article class="project-card project-card--reserved span-12">
               <div class="card-body">
-                <span class="card-num" style="display:block; margin-bottom:0.4rem;">03 // MORE EXPERIMENTS</span>
-                <p class="reserved-text-primary">More impossible ideas are currently being simplified.</p>
-                <p class="reserved-text-sub">Additional experiments and creations will appear here.</p>
+                <p class="reserved-text-primary">Lebih banyak ide mustahil sedang disederhanakan.</p>
+                <p class="reserved-text-sub">Eksperimen dan karya tambahan akan segera hadir di sini.</p>
               </div>
             </article>
           </div>
@@ -1887,7 +2000,7 @@
     <!-- 10. SECOND ASCII BIRD (LEFT TO RIGHT — REVERSE FLIGHT) -->
     <section class="bird-corridor bird-corridor--reverse" aria-label="Transisi animasi burung ASCII terbang dari kiri ke kanan">
       <canvas class="bird-canvas" id="bird-canvas-2" aria-hidden="true"></canvas>
-      <span class="bird-label" aria-hidden="true">VECTOR 02 // W→E</span>
+
     </section>
 
     <!-- 11. SOCIAL & CONTACT -->
@@ -1895,9 +2008,9 @@
       <div class="container">
         <div class="contact-grid">
           <div class="contact-intro">
-            <span class="eyebrow">04 / Signal Channel</span>
-            <h2 class="section-title" id="contact-heading">ESTABLISH<br />CONNECTION</h2>
-            <p class="section-subtitle">Every anomaly begins with an idea.</p>
+            <span class="eyebrow">Saluran Komunikasi</span>
+            <h2 class="section-title" id="contact-heading">BANGUN<br />KONEKSI</h2>
+            <p class="section-subtitle">Setiap anomali selalu berawal dari sebuah ide.</p>
 
             <div class="social-list" aria-label="Tautan media sosial">
               <a class="social-item" href="https://instagram.com/masferdbtc" target="_blank" rel="noopener noreferrer">
@@ -1986,7 +2099,7 @@
               </div>
 
               <button type="submit" class="submit-btn" id="contact-submit-btn">
-                <span id="submit-btn-text">TRANSMIT MESSAGE</span>
+                <span id="submit-btn-text">KIRIM PESAN</span>
               </button>
 
               <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
@@ -2002,14 +2115,19 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <span class="footer-name">MASFERD</span>
-        <p class="footer-quote">"Built from curiosity. Preserved through code."</p>
+        <p class="footer-quote">"Dibangun dari rasa ingin tahu. Diabadikan melalui kode."</p>
       </div>
       <div class="footer-right">
-        <button type="button" class="replay-intro-btn" id="replay-intro-btn">Replay Intro ↺</button>
+        <button type="button" class="replay-intro-btn" id="replay-intro-btn">Putar Ulang Intro ↺</button>
         <span>&copy; <span id="footer-year"></span> MASFERD</span>
       </div>
     </div>
   </footer>
+
+  <!-- ANIMASI API ASCII DI BAGIAN PALING BAWAH -->
+  <section class="fire-stage" aria-label="Animasi api ASCII yang berkobar">
+    <canvas id="fire-ascii-canvas" aria-hidden="true"></canvas>
+  </section>
 
   <!-- =====================================================================
        SCRIPT — MODULAR VANILLA JS ENGINE
@@ -2580,13 +2698,13 @@
           bctx.drawImage(this.canvas, 0, 0);
 
           if (prefersReducedMotion) {
-            if (onProgress) onProgress(1, "IDENTITY VERIFIED", "0xFF");
-            setTimeout(() => onComplete && onComplete(), 380);
+            if (onProgress) onProgress(1, "IDENTITAS TERVERIFIKASI");
+            setTimeout(() => onComplete && onComplete(), 450);
             return () => {};
           }
 
           let cancelled = false;
-          const duration = 1800;
+          const duration = 4400; // Sinematik ~4.4 detik
           const start = performance.now();
           const ctx = this.ctx;
           const w = this.w;
@@ -2595,41 +2713,66 @@
           const srcRowH = baked.height / rows;
           const dstRowH = h / rows;
 
-          // Deterministic subtle row stagger so reveal feels organic & cinematic
+          // Deterministic subtle row stagger so reveal feels organic & dramatic
           const rowDelay = new Float32Array(rows);
           for (let r = 0; r < rows; r++) {
-            rowDelay[r] = (r / rows) * 0.56 + (((r * 37) % 13) / 13) * 0.14;
+            rowDelay[r] = (r / rows) * 0.62 + (((r * 37) % 13) / 13) * 0.12;
           }
+
+          // Sparse ambient sparks during opening act
+          const sparks = Array.from({ length: 28 }, (_, idx) => ({
+            x: ((idx * 97) % 100) / 100,
+            y: ((idx * 53 + 17) % 100) / 100,
+            phase: idx * 0.71,
+            size: 1 + (idx % 2)
+          }));
 
           const frame = (now) => {
             if (cancelled) return;
             const elapsed = now - start;
             const t = clamp(elapsed / duration, 0, 1);
-            const easeT = t < 0.85 ? 1 - Math.pow(1 - t / 0.85, 2.2) : 1;
 
             ctx.clearRect(0, 0, w, h);
 
-            if (t >= 0.72) {
-              // Single GPU drawImage blit of FULL-HD baked ASCII portrait
-              ctx.drawImage(baked, 0, 0, w, h);
-              // Sleek diagonal metallic gold sheen bar (zero fillText!)
-              const sp = clamp((t - 0.72) / 0.24, 0, 1);
-              if (sp > 0 && sp < 1) {
-                const sx = lerp(-w * 0.25, w * 1.25, sp);
-                ctx.save();
-                ctx.translate(sx, h * 0.5);
-                ctx.rotate(-0.32);
-                ctx.fillStyle = "rgba(236, 208, 138, 0.16)";
-                ctx.fillRect(-26, -h, 52, h * 2);
-                ctx.fillStyle = "rgba(255, 245, 214, 0.28)";
-                ctx.fillRect(-4, -h, 8, h * 2);
-                ctx.restore();
+            if (t < 0.16) {
+              // Babak 1: Pembukaan atmosferik & crosshair kunci fokus emas
+              const introP = t / 0.16;
+              const fade = Math.sin(introP * Math.PI * 0.5);
+              ctx.save();
+              ctx.strokeStyle = `rgba(236, 208, 138, ${(fade * 0.28).toFixed(3)})`;
+              ctx.lineWidth = 1;
+              const arm = 18 + introP * 28;
+              ctx.beginPath();
+              ctx.moveTo(w * 0.5 - arm, h * 0.5);
+              ctx.lineTo(w * 0.5 + arm, h * 0.5);
+              ctx.moveTo(w * 0.5, h * 0.5 - arm);
+              ctx.lineTo(w * 0.5, h * 0.5 + arm);
+              ctx.stroke();
+
+              // Halo lingkaran halus mengembang
+              ctx.strokeStyle = `rgba(201, 164, 92, ${(fade * 0.18).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(w * 0.5, h * 0.5, lerp(14, w * 0.34, introP), 0, Math.PI * 2);
+              ctx.stroke();
+
+              // Percikan halus
+              for (let s = 0; s < sparks.length; s++) {
+                const sp = sparks[s];
+                const pulse = 0.5 + 0.5 * Math.sin(elapsed * 0.008 + sp.phase);
+                ctx.fillStyle = `rgba(236, 208, 138, ${(pulse * fade * 0.55).toFixed(3)})`;
+                ctx.fillRect(sp.x * w, sp.y * h, sp.size, sp.size);
               }
-            } else {
-              // Progressive crisp Full-HD row-slice reveal (GPU drawImage only, ZERO fillText per frame!)
+              ctx.restore();
+            } else if (t < 0.68) {
+              // Babak 2: Pemindaian & pembentukan potret ASCII secara sinematik
+              const revealT = clamp((t - 0.16) / 0.52, 0, 1);
+              const easeT = revealT < 0.5
+                ? 2 * revealT * revealT
+                : 1 - Math.pow(-2 * revealT + 2, 2) / 2;
+
               let leadY = 0;
               for (let r = 0; r < rows; r++) {
-                const local = clamp((easeT - rowDelay[r]) / 0.26, 0, 1);
+                const local = clamp((easeT - rowDelay[r]) / 0.24, 0, 1);
                 if (local <= 0) continue;
                 const sy = r * srcRowH;
                 const dy = r * dstRowH;
@@ -2638,22 +2781,50 @@
                 ctx.drawImage(baked, 0, sy, visSW, srcRowH + 0.5, 0, dy, visW, dstRowH + 0.5);
                 if (local < 0.98) leadY = dy;
               }
-              // Crisp 1.5px metallic gold scan beam along the active decode edge
-              if (leadY > 0 && easeT < 0.98) {
-                ctx.fillStyle = "rgba(236, 208, 138, 0.55)";
-                ctx.fillRect(0, leadY, w, 1.5);
+
+              // Sorot cahaya pemindai emas dengan pendaran lembut
+              if (leadY > 0 && easeT < 0.99) {
+                const glow = ctx.createLinearGradient(0, leadY - 26, 0, leadY + 12);
+                glow.addColorStop(0, "rgba(236, 208, 138, 0)");
+                glow.addColorStop(0.75, "rgba(236, 208, 138, 0.22)");
+                glow.addColorStop(1, "rgba(236, 208, 138, 0)");
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, leadY - 26, w, 38);
+
+                ctx.fillStyle = "rgba(255, 244, 208, 0.8)";
+                ctx.fillRect(0, leadY, w, 1.6);
+              }
+            } else {
+              // Babak 3 & 4: Potret penuh terkunci + kilau metalik diagonal + jeda dramatis
+              ctx.save();
+              const pulseAlpha = t > 0.86 ? 0.94 + Math.sin(((t - 0.86) / 0.14) * Math.PI) * 0.06 : 1;
+              ctx.globalAlpha = pulseAlpha;
+              ctx.drawImage(baked, 0, 0, w, h);
+              ctx.restore();
+
+              const sheenT = clamp((t - 0.68) / 0.22, 0, 1);
+              if (sheenT > 0 && sheenT < 1) {
+                const easeSheen = 1 - Math.pow(1 - sheenT, 2.4);
+                const sx = lerp(-w * 0.35, w * 1.35, easeSheen);
+                ctx.save();
+                ctx.translate(sx, h * 0.5);
+                ctx.rotate(-0.34);
+                ctx.fillStyle = "rgba(236, 208, 138, 0.13)";
+                ctx.fillRect(-46, -h, 92, h * 2);
+                ctx.fillStyle = "rgba(255, 245, 214, 0.26)";
+                ctx.fillRect(-7, -h, 14, h * 2);
+                ctx.restore();
               }
             }
 
-            let stage = "INITIALIZING VOID...";
-            if (t > 0.14) stage = "DECODING MATRIX...";
-            if (t > 0.36) stage = "FORMING SILHOUETTE...";
-            if (t > 0.58) stage = "LOCKING CONTOURS...";
-            if (t > 0.78) stage = "GOLD LOCK ENGAGED...";
-            if (t > 0.92) stage = "IDENTITY VERIFIED";
+            let stage = "MENGINISIALISASI RUANG...";
+            if (t > 0.16) stage = "MEMINDAI MATRIKS...";
+            if (t > 0.34) stage = "MEMBENTUK SILUET...";
+            if (t > 0.52) stage = "MENGUNCI KONTUR...";
+            if (t > 0.70) stage = "MENYELARASKAN DETAIL...";
+            if (t > 0.88) stage = "IDENTITAS TERVERIFIKASI";
 
-            const hexCode = "0x" + Math.floor(t * 255).toString(16).toUpperCase().padStart(2, "0");
-            if (onProgress) onProgress(t, stage, hexCode);
+            if (onProgress) onProgress(t, stage);
 
             if (t < 1) {
               this.rafId = requestAnimationFrame(frame);
@@ -2661,7 +2832,7 @@
               this.rafId = 0;
               setTimeout(() => {
                 if (!cancelled && onComplete) onComplete();
-              }, 120);
+              }, 260);
             }
           };
 
@@ -3145,40 +3316,69 @@
           }
           this.glintMap = new Map();
 
-          this.progress = this.direction === "left" ? 0.38 : 0.28;
+          this.progress = this.direction === "left" ? 0.35 : 0.25;
           this.time = this.phaseOffset;
           this.trail = [];
           this.lastTime = performance.now();
-          this.isVisible = false;
+          this.isVisible = true;
           this.rafId = 0;
+
+          const ensureRunning = () => {
+            if (!document.hidden && !prefersReducedMotion) {
+              this.isVisible = true;
+              this.startLoop();
+            }
+          };
 
           this.resize();
           if (typeof ResizeObserver !== "undefined") {
-            this.ro = new ResizeObserver(() => this.resize());
+            this.ro = new ResizeObserver(() => {
+              this.resize();
+              ensureRunning();
+            });
             this.ro.observe(this.canvas);
           } else {
-            window.addEventListener("resize", () => this.resize(), { passive: true });
+            window.addEventListener("resize", () => {
+              this.resize();
+              ensureRunning();
+            }, { passive: true });
           }
 
           if (typeof IntersectionObserver !== "undefined") {
             this.io = new IntersectionObserver((entries) => {
-              this.isVisible = entries[0].isIntersecting;
+              const entry = entries[0];
+              if (!entry) return;
+              this.isVisible = entry.isIntersecting;
               if (this.isVisible) this.startLoop();
-            }, { threshold: 0, rootMargin: "160px 0px" });
+            }, { threshold: 0, rootMargin: "240px 0px" });
             this.io.observe(this.canvas);
-          } else {
-            this.isVisible = true;
-            this.startLoop();
           }
+
+          window.addEventListener("masferd:intro-done", () => {
+            this.resize();
+            ensureRunning();
+          });
+
+          window.addEventListener("scroll", () => {
+            const rect = this.canvas.getBoundingClientRect();
+            const vh = window.innerHeight || document.documentElement.clientHeight;
+            if (rect.bottom >= -240 && rect.top <= vh + 240) {
+              ensureRunning();
+            }
+          }, { passive: true });
 
           document.addEventListener("visibilitychange", () => {
             if (!document.hidden && this.isVisible) this.startLoop();
           });
+
+          // Pastikan animasi langsung siap berjalan sejak awal
+          this.startLoop();
         }
 
         resize() {
           const rect = this.canvas.getBoundingClientRect();
-          const w = Math.max(280, rect.width || window.innerWidth);
+          const parentW = this.canvas.parentElement ? this.canvas.parentElement.clientWidth : 0;
+          const w = Math.max(280, rect.width || parentW || window.innerWidth || 320);
           const h = Math.max(150, rect.height || 210);
           const dpr = getDpr();
           this.w = w;
@@ -3203,8 +3403,7 @@
             this.lastTime = now;
             if (!prefersReducedMotion) {
               this.time += dt;
-              this.progress += this.speed * dt;
-              if (this.progress > 1.18) this.progress = -0.18;
+              this.progress = (this.progress + this.speed * dt) % 1;
               stepGlints(this.glints, dt, this.rows * this.cols, this.glintMap);
             }
             this.updateTrail(dt);
@@ -3219,13 +3418,13 @@
         }
 
         getBirdPosition() {
-          const span = this.w + this.birdW * 1.35;
+          const wrapSpan = this.w + this.birdW;
           const x = this.direction === "left"
-            ? this.w + this.birdW * 0.15 - this.progress * span
-            : -this.birdW * 1.15 + this.progress * span;
+            ? this.w - this.progress * wrapSpan
+            : -this.birdW + this.progress * wrapSpan;
           const bob = Math.sin(this.time * (this.flapSpeed * 0.78)) * this.bobAmp;
           const y = (this.h - this.birdH) * 0.5 + bob;
-          return { x, y };
+          return { x, y, wrapSpan };
         }
 
         updateTrail(dt) {
@@ -3282,28 +3481,272 @@
           const frame = this.frames[frameIdx];
           const pos = this.getBirdPosition();
 
-          ctx.font = `400 ${this.fontSize.toFixed(2)}px "JetBrains Mono", monospace`;
-          for (let y = 0; y < frame.length; y++) {
-            const row = frame[y];
-            for (let x = 0; x < row.length; x++) {
-              const ch = row[x];
-              if (ch === " ") continue;
-              const px = pos.x + (x + 0.5) * this.cellW;
-              const py = pos.y + (y + 0.5) * this.cellH;
-              if (px < -30 || px > this.w + 30) continue;
+          // Render tanpa jeda: begitu keluar satu sisi, bagian burung langsung muncul di sisi berlawanan
+          const drawOffsets = [pos.x];
+          if (pos.x < 0) drawOffsets.push(pos.x + pos.wrapSpan);
+          if (pos.x + this.birdW > this.w) drawOffsets.push(pos.x - pos.wrapSpan);
 
-              let glyph = ch;
-              const glint = this.glintMap.get(y * this.cols + x);
-              if (ch === "<" || ch === ">" || ch === "=" || ch === "@") {
-                ctx.fillStyle = "rgba(236, 208, 138, 0.96)";
-              } else if (glint && glint.intensity > 0.25) {
-                if (glint.intensity > 0.6) glyph = glint.hex;
-                ctx.fillStyle = `rgba(240, 212, 132, ${clamp(0.65 + glint.intensity * 0.35, 0, 1).toFixed(3)})`;
-              } else {
-                ctx.fillStyle = this.rampStyles[ch] || "rgba(195,195,193,0.72)";
+          ctx.font = `400 ${this.fontSize.toFixed(2)}px "JetBrains Mono", monospace`;
+          for (let o = 0; o < drawOffsets.length; o++) {
+            const baseX = drawOffsets[o];
+            for (let y = 0; y < frame.length; y++) {
+              const row = frame[y];
+              for (let x = 0; x < row.length; x++) {
+                const ch = row[x];
+                if (ch === " ") continue;
+                const px = baseX + (x + 0.5) * this.cellW;
+                const py = pos.y + (y + 0.5) * this.cellH;
+                if (px < -30 || px > this.w + 30) continue;
+
+                let glyph = ch;
+                const glint = this.glintMap.get(y * this.cols + x);
+                if (ch === "<" || ch === ">" || ch === "=" || ch === "@") {
+                  ctx.fillStyle = "rgba(236, 208, 138, 0.96)";
+                } else if (glint && glint.intensity > 0.25) {
+                  if (glint.intensity > 0.6) glyph = glint.hex;
+                  ctx.fillStyle = `rgba(240, 212, 132, ${clamp(0.65 + glint.intensity * 0.35, 0, 1).toFixed(3)})`;
+                } else {
+                  ctx.fillStyle = this.rampStyles[ch] || "rgba(195,195,193,0.72)";
+                }
+                ctx.fillText(glyph, px, py);
               }
-              ctx.fillText(glyph, px, py);
             }
+          }
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         CLASS 5: BLAZING ASCII FIRE ENGINE (BOTTOM FINALE)
+         - Cellular heat propagation with turbulent wind & rising sparks
+         - Obsidian -> Crimson -> Amber -> Gold -> Ivory palette
+         ------------------------------------------------------------------- */
+      class AsciiFireEngine {
+        constructor(canvasId) {
+          this.canvas = document.getElementById(canvasId);
+          if (!this.canvas) return;
+          this.ctx = this.canvas.getContext("2d");
+          if (!this.ctx) return;
+
+          this.chars = " .:-=+*#%@";
+          this.palette = [
+            "rgba(92, 10, 10, 0.35)",
+            "rgba(138, 18, 14, 0.62)",
+            "rgba(184, 28, 20, 0.78)",
+            "rgba(214, 68, 22, 0.86)",
+            "rgba(229, 108, 28, 0.90)",
+            "rgba(232, 146, 46, 0.93)",
+            "rgba(209, 168, 86, 0.95)",
+            "rgba(236, 208, 138, 0.97)",
+            "rgba(255, 240, 198, 0.99)"
+          ];
+
+          this.cols = 0;
+          this.rows = 0;
+          this.heat = new Float32Array(0);
+          this.sparks = [];
+          this.time = 0;
+          this.lastStep = 0;
+          this.lastTime = performance.now();
+          this.isVisible = true;
+          this.rafId = 0;
+
+          const ensureRunning = () => {
+            if (!document.hidden && !prefersReducedMotion) {
+              this.isVisible = true;
+              this.startLoop();
+            }
+          };
+
+          this.resize();
+          if (typeof ResizeObserver !== "undefined") {
+            this.ro = new ResizeObserver(() => {
+              this.resize();
+              ensureRunning();
+            });
+            this.ro.observe(this.canvas);
+          } else {
+            window.addEventListener("resize", () => {
+              this.resize();
+              ensureRunning();
+            }, { passive: true });
+          }
+
+          if (typeof IntersectionObserver !== "undefined") {
+            this.io = new IntersectionObserver((entries) => {
+              const entry = entries[0];
+              if (!entry) return;
+              this.isVisible = entry.isIntersecting;
+              if (this.isVisible) this.startLoop();
+            }, { threshold: 0, rootMargin: "220px 0px" });
+            this.io.observe(this.canvas);
+          }
+
+          window.addEventListener("masferd:intro-done", () => {
+            this.resize();
+            ensureRunning();
+          });
+
+          window.addEventListener("scroll", () => {
+            const rect = this.canvas.getBoundingClientRect();
+            const vh = window.innerHeight || document.documentElement.clientHeight;
+            if (rect.bottom >= -220 && rect.top <= vh + 220) {
+              ensureRunning();
+            }
+          }, { passive: true });
+
+          document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && this.isVisible) this.startLoop();
+          });
+
+          // Pra-simulasi agar api langsung berkobar penuh pada frame pertama
+          for (let i = 0; i < 42; i++) this.stepHeat();
+          this.draw();
+          this.startLoop();
+        }
+
+        resize() {
+          const rect = this.canvas.getBoundingClientRect();
+          const parentW = this.canvas.parentElement ? this.canvas.parentElement.clientWidth : 0;
+          const w = Math.max(280, rect.width || parentW || window.innerWidth || 320);
+          const h = Math.max(135, rect.height || 180);
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.8);
+
+          this.w = w;
+          this.h = h;
+          this.canvas.width = Math.floor(w * dpr);
+          this.canvas.height = Math.floor(h * dpr);
+          this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          this.fontSize = clamp(w * 0.0115, 9.5, 13.5);
+          this.cellW = this.fontSize * 0.64;
+          this.cellH = this.fontSize * 1.02;
+          const newCols = clamp(Math.ceil(w / this.cellW), 44, 190);
+          const newRows = clamp(Math.ceil(h / this.cellH), 14, 28);
+
+          if (newCols !== this.cols || newRows !== this.rows) {
+            this.cols = newCols;
+            this.rows = newRows;
+            this.heat = new Float32Array(this.cols * this.rows);
+            for (let x = 0; x < this.cols; x++) {
+              this.heat[(this.rows - 1) * this.cols + x] = 0.72 + Math.random() * 0.28;
+            }
+            for (let i = 0; i < 32; i++) this.stepHeat();
+          }
+          this.draw();
+        }
+
+        stepHeat() {
+          const cols = this.cols;
+          const rows = this.rows;
+          const heat = this.heat;
+          if (!cols || !rows) return;
+
+          // Basis panas di baris paling bawah agar membentuk beberapa lidah api berkobar
+          const baseRow = (rows - 1) * cols;
+          for (let x = 0; x < cols; x++) {
+            const nx = x / (cols - 1 || 1);
+            const swell =
+              0.76 +
+              0.18 * Math.sin(nx * Math.PI * 5.0 + this.time * 2.4) +
+              0.12 * Math.sin(nx * Math.PI * 11.0 - this.time * 3.8);
+            const jitter = Math.random() * 0.34 - 0.14;
+            heat[baseRow + x] = clamp(swell + jitter, 0.32, 1.0);
+          }
+
+          // Propagasi panas ke atas dengan sedikit pusaran angin
+          for (let y = 0; y < rows - 1; y++) {
+            const rowOff = y * cols;
+            const belowOff = (y + 1) * cols;
+            for (let x = 0; x < cols; x++) {
+              const drift = Math.floor(Math.random() * 3) - 1; // -1, 0, 1
+              const sx = (x + drift + cols) % cols;
+              const srcHeat = heat[belowOff + sx];
+              const avgHeat = (srcHeat + heat[belowOff + x]) * 0.5;
+              const decay = 0.032 + Math.random() * 0.088;
+              heat[rowOff + x] = Math.max(0, avgHeat - decay);
+            }
+          }
+
+          // Percikan bara naik secara acak
+          if (this.sparks.length < 28 && Math.random() < 0.42) {
+            this.sparks.push({
+              x: Math.random() * this.w,
+              y: this.h - 10 - Math.random() * 26,
+              vx: (Math.random() - 0.5) * 28,
+              vy: -(38 + Math.random() * 58),
+              life: 0,
+              maxLife: 0.75 + Math.random() * 0.85,
+              glyph: Math.random() < 0.45 ? "." : "*"
+            });
+          }
+        }
+
+        startLoop() {
+          if (this.rafId || document.hidden || !this.isVisible) return;
+          this.lastTime = performance.now();
+          const tick = (now) => {
+            const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+            this.lastTime = now;
+            if (!prefersReducedMotion) {
+              this.time += dt;
+              // Step api pada ritme ~22 fps agar gerakan lidah api alami & ringan
+              this.lastStep += dt;
+              if (this.lastStep >= 0.044) {
+                this.stepHeat();
+                this.lastStep = 0;
+              }
+              for (let i = this.sparks.length - 1; i >= 0; i--) {
+                const sp = this.sparks[i];
+                sp.life += dt;
+                sp.x += (sp.vx + Math.sin(this.time * 5 + i) * 14) * dt;
+                sp.y += sp.vy * dt;
+                if (sp.life >= sp.maxLife || sp.y < -8) {
+                  this.sparks.splice(i, 1);
+                }
+              }
+            }
+            this.draw();
+            if (this.isVisible && !document.hidden && !prefersReducedMotion) {
+              this.rafId = requestAnimationFrame(tick);
+            } else {
+              this.rafId = 0;
+            }
+          };
+          this.rafId = requestAnimationFrame(tick);
+        }
+
+        draw() {
+          const ctx = this.ctx;
+          ctx.clearRect(0, 0, this.w, this.h);
+          ctx.font = `500 ${this.fontSize.toFixed(2)}px "JetBrains Mono", ui-monospace, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          const cols = this.cols;
+          const rows = this.rows;
+          const heat = this.heat;
+          const maxChar = this.chars.length - 1;
+          const maxPal = this.palette.length - 1;
+
+          for (let y = 0; y < rows; y++) {
+            const rowOff = y * cols;
+            const py = (y + 0.5) * this.cellH;
+            for (let x = 0; x < cols; x++) {
+              const v = heat[rowOff + x];
+              if (v < 0.08) continue;
+              const ci = clamp(Math.floor(v * maxChar), 1, maxChar);
+              const pi = clamp(Math.floor(v * maxPal), 0, maxPal);
+              ctx.fillStyle = this.palette[pi];
+              ctx.fillText(this.chars[ci], (x + 0.5) * this.cellW, py);
+            }
+          }
+
+          // Gambar percikan bara melayang
+          for (let i = 0; i < this.sparks.length; i++) {
+            const sp = this.sparks[i];
+            const alpha = (1 - sp.life / sp.maxLife) * 0.92;
+            ctx.fillStyle = `rgba(255, 226, 150, ${alpha.toFixed(3)})`;
+            ctx.fillText(sp.glyph, sp.x, sp.y);
           }
         }
       }
@@ -3368,8 +3811,8 @@
 
           isSubmitting = true;
           submitBtn.disabled = true;
-          btnText.textContent = "TRANSMITTING...";
-          setStatus("Mengirim pesan ke jaringan Web3Forms...", "");
+          btnText.textContent = "MENGIRIM...";
+          setStatus("Mengirim pesan...", "");
 
           try {
             const fd = new FormData();
@@ -3394,7 +3837,7 @@
           } finally {
             isSubmitting = false;
             submitBtn.disabled = false;
-            btnText.textContent = "TRANSMIT MESSAGE";
+            btnText.textContent = "KIRIM PESAN";
           }
         });
       }
@@ -3449,7 +3892,6 @@
         const skipBtn = document.getElementById("intro-skip-btn");
         const progFill = document.getElementById("intro-progress-fill");
         const statusText = document.getElementById("intro-status-text");
-        const frameCode = document.getElementById("intro-frame-code");
         const introCanvas = document.getElementById("intro-ascii-canvas");
 
         const revealHero = () => {
@@ -3460,17 +3902,13 @@
           requestAnimationFrame(() => document.body.classList.add("hero-ready"));
         };
 
-        let seen = false;
-        try { seen = sessionStorage.getItem("masferd_intro_seen_v2") === "1"; } catch (_e) {}
-
-        if (seen || !overlay || !introCanvas) {
+        if (!overlay || !introCanvas) {
           revealHero();
           return;
         }
 
-        const markSeen = () => {
-          try { sessionStorage.setItem("masferd_intro_seen_v2", "1"); } catch (_e) {}
-        };
+        if (progFill) progFill.style.width = "0%";
+        if (statusText) statusText.textContent = "MENGINISIALISASI RUANG...";
 
         const introRenderer = new PortraitAsciiRenderer(introCanvas, PORTRAIT_DATA, "intro");
         let finished = false;
@@ -3479,15 +3917,13 @@
           finished = true;
           if (introRenderer.ro) introRenderer.ro.disconnect();
           _activeIntroCleanup = null;
-          markSeen();
           revealHero();
         };
 
         const cancel = introRenderer.startIntroAnimation(
-          (t, stage, hexCode) => {
+          (t, stage) => {
             if (progFill) progFill.style.width = `${Math.round(t * 100)}%`;
             if (statusText) statusText.textContent = stage;
-            if (frameCode && hexCode) frameCode.textContent = hexCode;
           },
           finish
         );
@@ -3591,9 +4027,7 @@
         const yearEl = document.getElementById("footer-year");
         if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-        let _introSeen = false;
-        try { _introSeen = sessionStorage.getItem("masferd_intro_seen_v2") === "1"; } catch (_e) {}
-        window.__introActive = !_introSeen && !!document.getElementById("intro-overlay");
+        window.__introActive = !!document.getElementById("intro-overlay");
 
         new NodeNetworkBackground("node-bg-canvas");
         buildHeroTitle();
@@ -3622,26 +4056,34 @@
           bobAmp: 8
         });
 
+        new AsciiFireEngine("fire-ascii-canvas");
+
         initScrollObservers(aboutRenderer);
         initContactForm();
         initPremiumInteractions();
         initIntro();
 
+        const replayIntro = () => {
+          const overlay = document.getElementById("intro-overlay");
+          if (overlay) {
+            window.scrollTo({ top: 0, behavior: "auto" });
+            window.__introActive = true;
+            document.body.classList.add("intro-locked");
+            document.body.classList.remove("hero-ready");
+            overlay.classList.remove("is-hidden");
+            initIntro();
+          }
+        };
+
         const replayBtn = document.getElementById("replay-intro-btn");
         if (replayBtn) {
-          replayBtn.addEventListener("click", () => {
-            try { sessionStorage.removeItem("masferd_intro_seen_v2"); } catch (_e) {}
-            const overlay = document.getElementById("intro-overlay");
-            if (overlay) {
-              window.scrollTo({ top: 0, behavior: "auto" });
-              window.__introActive = true;
-              document.body.classList.add("intro-locked");
-              document.body.classList.remove("hero-ready");
-              overlay.classList.remove("is-hidden");
-              initIntro();
-            }
-          });
+          replayBtn.addEventListener("click", replayIntro);
         }
+
+        // Pastikan intro juga mengulang saat kembali dari cache browser (bfcache)
+        window.addEventListener("pageshow", (e) => {
+          if (e.persisted) replayIntro();
+        });
       }
 
       if (document.readyState === "loading") {
